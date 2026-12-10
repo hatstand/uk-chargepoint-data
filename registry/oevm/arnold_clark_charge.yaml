@@ -1,0 +1,134 @@
+# yaml-language-server: $schema=schema.json
+id: arnold_clark_charge
+display_name: Arnold Clark Charge
+ocpi_country_code: unknown # The feed's records carry no country_code or party_id (2026-10-10).
+ocpi_party_id: unknown
+adapter: ocpi_221
+base_url: unknown
+endpoints:
+  locations:
+    url: https://api.fuuse.io/opendata/e6397b95-1624-49cd-824d-ab2f9dfe7294/location
+    status: documented
+    note: >-
+      Linked as "Open Access Location Data" in the footer of Arnold Clark Charge's page
+      (read 2026-10-10). Hosted by Fuuse, the network's back office provider.
+  tariffs:
+    url: https://api.fuuse.io/opendata/e6397b95-1624-49cd-824d-ab2f9dfe7294/tariff
+    status: documented
+    note: >-
+      Linked as "Open Access Tariff Data" in the footer of Arnold Clark Charge's page
+      (read 2026-10-10).
+auth:
+  method: none
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 31
+  limits: []
+  limits_checked: 2026-10-10
+  notes: >-
+    Arnold Clark's pages state no rate limit. The gap is this project's own choice: 2
+    seconds until 11 October 2026, then 31 seconds, because the host answered the second
+    request of each run with HTTP 429 and Retry-After 30 (see findings). 31 seconds is the
+    30 the host asks for, plus a 1 second margin. ScottishPower Recharge's files are on the
+    same host and use the same gap. Each response holds every record, so a full run makes
+    two requests (about 0.3 MB on 2026-10-10).
+supports_single_location: unknown
+cors: needs_testing
+attribution: >-
+  Contains data from Arnold Clark Charge published under the Public Charge Point
+  Regulations 2023, used in line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    Arnold Clark Charge's page links the two files as "Open Access Location Data" and "Open
+    Access Tariff Data" and states no licence, terms or rate limit for them. DfT's guidance
+    (updated 21 October 2024) says "Data must be open in line with the Open Government
+    Licence". Arnold Clark's website terms of use (read 2026-10-10) say its website,
+    accounts portal and app "are copyright of Arnold Clark Automobiles Limited and its
+    licensors. No part of these platforms may be reproduced in any form without the express
+    permission of Arnold Clark Automobiles Limited". The files are served from Fuuse's host,
+    not from those platforms. The charging terms (last updated 1 December 2025) say nothing
+    about the data. On 2026-10-10 the repository owner decided, as a standing rule for
+    operators whose data has no terms of its own, to read general website or charging terms
+    as not covering the open data, which regulation 10(5) requires to be available without
+    terms on its use. Arnold Clark's terms still apply to its plan prices, which are not
+    listed (providers/arnold_clark_charge.yaml).
+  checked: 2026-10-10
+engagement:
+  status: open_anonymous
+  evidence:
+    - date: 2026-10-10
+      url: https://www.arnoldclark.com/charge
+      note: >-
+        The footer links "Open Access Location Data" and "Open Access Tariff Data" and states
+        no licence, terms or rate limit.
+  log:
+    - date: 2026-10-10
+      action: page_checked
+      summary: >-
+        Read Arnold Clark Charge's page, whose footer links location and tariff files that
+        need no key.
+      evidence_url: https://www.arnoldclark.com/charge
+access_requested: null
+access_granted: null
+sources:
+  - url: https://www.arnoldclark.com/charge
+    note: >-
+      Arnold Clark Charge's page, read 2026-10-10. Its footer gives the two data links.
+      States no licence, terms or rate limits.
+  - url: https://www.arnoldclark.com/terms-of-use
+    note: Arnold Clark's website, accounts portal and app terms of use, read 2026-10-10.
+  - url: https://www.arnoldclark.com/charge/terms
+    note: >-
+      Arnold Clark Charge's charging terms, last updated 1 December 2025, read 2026-10-10.
+      They do not mention the data.
+findings:
+  - date: 2026-10-11
+    kind: access
+    summary: >-
+      The daily run of 2026-10-11 made 3 requests for the 2 files and took 33 seconds over
+      the tariff file. The same day the host answered ScottishPower Recharge's tariff
+      request, sent 2 seconds after its location request, with HTTP 429 and Retry-After 30,
+      which matches that run. The pages state no limit.
+    handling: >-
+      Requests to the host are spaced 31 seconds apart from 2026-10-11, for this operator
+      and ScottishPower Recharge.
+    evidence_url: https://github.com/MCRDavid/OEVM/actions/runs/38133263489
+  - date: 2026-10-10
+    kind: spec_conformance
+    summary: >-
+      Locations and tariffs carry no country_code or party_id, which OCPI 2.2.1 requires.
+    handling: >-
+      Record ids use "unknown" for the country and party, from this file, until the
+      operator's own data gives them.
+    evidence_url: https://api.fuuse.io/opendata/e6397b95-1624-49cd-824d-ab2f9dfe7294/location
+  - date: 2026-10-10
+    kind: data_quality
+    summary: >-
+      2 of 429 connectors name a tariff in tariff_ids (on 2026-10-10). The other 427 name
+      none.
+    handling: Connectors with no tariff show "Price unknown".
+    evidence_url: https://api.fuuse.io/opendata/e6397b95-1624-49cd-824d-ab2f9dfe7294/location
+  - date: 2026-10-10
+    kind: spec_conformance
+    summary: >-
+      Tariff prices and VAT rates are sent as strings (for example "0.4583" and "20.0000")
+      rather than numbers.
+    handling: Read as the numbers they spell. Values that are not numbers would be unknown.
+    evidence_url: https://api.fuuse.io/opendata/e6397b95-1624-49cd-824d-ab2f9dfe7294/tariff
+  - date: 2026-10-10
+    kind: data_quality
+    summary: >-
+      Several sites appear twice, once with "(App Bookings)" added to the name, with
+      different location ids and chargers.
+    handling: Kept as published; each record is shown as its own location.
+    evidence_url: https://api.fuuse.io/opendata/e6397b95-1624-49cd-824d-ab2f9dfe7294/location
+notes: >-
+  The files are standard OCPI 2.2.1 responses with X-Total-Count, read by the ocpi_221
+  adapter. Fuuse runs the back office for many UK networks; others may publish files in
+  the same form on its host, and any that are added here share its 2 second gap. Not yet
+  fetched from a GitHub Actions runner; the first daily run will show whether the host
+  answers requests from there.
+enabled: true

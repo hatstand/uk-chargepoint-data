@@ -1,0 +1,288 @@
+# yaml-language-server: $schema=schema.json
+id: chargepoint
+display_name: ChargePoint
+ocpi_country_code: GB
+ocpi_party_id: CPI # Confirmed from the feed's own country_code and party_id on 2026-10-29.
+adapter: eco_movement_pcpr
+base_url: unknown
+endpoints:
+  locations:
+    url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations/
+    status: documented
+    note: >-
+      Confirmed in Eco-Movement's PCPR API reference on 2026-10-07. Written with the trailing
+      slash, as in the user guide's example request and the getting started page's paging
+      link (read 2026-10-26); without it the server answered HTTP 307 on 2026-10-29.
+  tariffs:
+    url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/tariffs/
+    status: documented
+  statuses:
+    url: https://open-chargepoints.com/api/statuses/
+    status: documented
+    note: >-
+      "Returns realtime updates for all EVSES of a CPO" (Eco-Movement's PCPR API reference,
+      read 2026-11-09). Written with the trailing slash: without it the server answered
+      HTTP 307, a redirect to the address with the slash, for three networks' tokens on
+      2026-11-10.
+auth:
+  method: header
+  name: Authorization
+  scheme: Token
+  secret_name: CHARGEPOINT_TOKEN
+rate_limit:
+  min_seconds_between_requests: 125
+  limits:
+    - publisher: Eco-Movement
+      requests: 30
+      per_seconds: 3600
+      endpoint: locations
+      quote: The `locations` endpoint has a rate limit of 30 requests per 1 hour.
+      source_url: https://developers.eco-movement.com/v2.2.1/reference/get-all-locations-pcpr-api
+      checked: 2026-10-26
+    - publisher: Eco-Movement
+      requests: 30
+      per_seconds: 3600
+      endpoint: locations
+      scope: single location
+      quote: The `locations/{id}` endpoint has a rate limit of 30 requests per 1 hour.
+      source_url: https://developers.eco-movement.com/v2.2.1/reference/get-specific-location-pcpr-api
+      checked: 2026-10-26
+    - publisher: Eco-Movement
+      requests: 30
+      per_seconds: 3600
+      endpoint: tariffs
+      quote: The `tariffs` endpoint has a rate limit of 30 requests per 1 hour.
+      source_url: https://developers.eco-movement.com/reference/get-tariffs-pcpr-api
+      checked: 2026-10-26
+    - publisher: Eco-Movement
+      requests: 1
+      per_seconds: 30
+      endpoint: statuses
+      quote: The `statuses` endpoint has a rate limit of 1 request per 30 seconds.
+      source_url: https://developers.eco-movement.com/reference/get-statuses-pcpr-api
+      checked: 2026-10-26
+  limits_checked: 2026-10-26
+  notes: >-
+    By the repository owner's decisions of 2026-10-29 the limits are read as applying to
+    each network's own token (limits_per_key) and as an allowance rather than a spacing
+    (limits_as_allowance). With this network's token, no period of an hour and a second
+    holds more than 29 requests to an endpoint limited to 30 an hour, and each request
+    starts at least 2 seconds after the last one finished. At most 5 requests are sent to
+    open-chargepoints.com at the same time, whichever network they are for, started at
+    least 1 second apart. Any retry, wait the server asks for or refusal puts every
+    network back to a gap of 125 seconds (the 120 seconds the strictest limit needs, plus
+    a safety margin) and one request at a time for the rest of the run. By the owner's
+    decision of 2026-11-15 (slow_only_refused_key), an HTTP 429 that names no wait puts
+    only the network that got it back to that gap, and the others keep their allowance.
+    Eco-Movement "strongly recommends limiting simultaneous GET requests to a maximum of
+    5". It recommends retrieving the entire dataset once a day.
+limits_per_key:
+  decided: 2026-10-29
+  basis: >-
+    Eco-Movement publishes a limit of 30 requests an hour for each of the locations and
+    tariffs endpoints and gives each network its own token, but does not say whether the
+    limits count per token or per address. The repository owner decided on 2026-10-29
+    that they are read as applying to each token, so each network keeps its own 125
+    second gap, while requests to open-chargepoints.com are still sent one at a time.
+  evidence_url: https://developers.eco-movement.com/v2.2.1/docs/eco-movement-pcpr-api-user-guide
+limits_as_allowance:
+  decided: 2026-10-29
+  basis: >-
+    Eco-Movement publishes its limits as a number of requests an hour (30 for each of the
+    locations and tariffs endpoints) and does not say they must be spread evenly. The
+    repository owner decided on 2026-10-29 that each network's token may use that
+    allowance close together once a day, as the whole dataset fits within it (the largest
+    network, ubitricity, took 14 requests on 2026-10-29), keeping one request in hand as
+    the margin.
+  at_once: 5
+  at_once_source: >-
+    Eco-Movement's PCPR API user guide "strongly recommends limiting simultaneous GET
+    requests to a maximum of 5". It does not say whether that counts per token or in
+    total; the owner chose 5 in total, which keeps within either reading.
+  evidence_url: https://developers.eco-movement.com/v2.2.1/docs/eco-movement-pcpr-api-user-guide
+  slow_only_refused_key:
+    decided: 2026-11-15
+    basis: >-
+      In the daily run of 2026-11-14 the host answered 4 of 27 tariffs requests with HTTP
+      429 and named no wait, as often while requests went one at a time as while they
+      came close together, with every network's token within its published limits; each
+      request was answered when sent again. The repository owner decided on 2026-11-15
+      that such an answer puts only the token that got it back to its gap of 125
+      seconds, and the other networks keep their allowance. A 429 that names a wait, any
+      other retry and any refusal still put every network back.
+    evidence_url: https://github.com/MCRDavid/OEVM/actions/runs/43555897352
+supports_single_location: unknown
+cors: unknown
+attribution: >-
+  Contains data from ChargePoint published under the Public Charge Point Regulations 2023,
+  used in line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    ChargePoint's UK guide to the regulations and its "PCPR Data Request" Google form (read
+    2026-10-10 and 2026-10-23) name no licence, terms, key or rate limit for the data.
+    Eco-Movement's email of 2026-10-26 with the token, and its PCPR API user guide and
+    reference (read 2026-10-26), state no licence or terms either. Regulation 10(5) of the
+    Public Charge Point Regulations 2023 requires the data to be available "without any
+    requirement to agree to terms and conditions regarding the use of that data", and the
+    DfT guidance says "Data must be open in line with the Open Government Licence". On
+    2026-10-10 the repository owner decided, as a standing rule for operators whose data has
+    no terms of its own, that such operators can be switched on without asking again.
+  checked: 2026-10-29
+engagement:
+  status: key_on_request
+  evidence:
+    - date: 2026-10-10
+      url: https://www.chargepoint.com/en-gb/blog/navigating-uk-public-charging-regulations-guide-charge-point-operators
+      note: >-
+        ChargePoint's UK guide to the regulations links a Google form for requesting data via
+        API on the charge point operators it serves, and says the API covers all public
+        charging stations on its station management software in the UK. Its UK home page and
+        UK legal page do not link the form.
+    - date: 2026-10-10
+      url: https://docs.google.com/forms/d/e/1FAIpQLSeJ9Z3dyMdsBjaQ3pj9F3aOAXE4jstoHFBxwVq3wxs5lU5JLg/viewform
+      note: >-
+        The "PCPR Data Request - ChargePoint station management software" form asks for an
+        email address, name, organisation, network and planned use of data, and says requests
+        are shared with Eco-Movement. It names no licence, terms, key or rate limit.
+    - date: 2026-10-23
+      url: https://docs.google.com/forms/d/e/1FAIpQLSeJ9Z3dyMdsBjaQ3pj9F3aOAXE4jstoHFBxwVq3wxs5lU5JLg/viewform
+      note: >-
+        On 2026-10-23 the form said the data of these operators on the ChargePoint platform
+        is reached by choosing "ChargePoint platform CPOs": Airbus UK, AMR GP Ltd, Aylesford
+        Electrical, Bicester Village, BILLING SERVICE STATION LTD., ChargePoint UK
+        Headquarters, Chargie Chargie, Cullen Group Limited, Dean Court Community
+        Association, Derby Leisure and Events Venue, East Devon 4x4, Euro Stars WIDNES LTD,
+        Evie Life, Harwell Science & Innovation Campus, Harwich Haven, Holiday Inn Express -
+        St Albans, InstaVolt Ltd, Jute Jam & Journalism Group, LCFA Sefton CIC, Loch Ness
+        Inn, Macrow Ltd, MEPC Milton Park, mysql8ccqauat_eu (appears to be a test entry),
+        Otford Parish Council, Pamusoro, Sea Level Wave Co Ltd, Selwood Limited, Sutton hotel
+        collection, Tylehurst Instruments, West Estates Limited, ZOLB EV.
+    - date: 2026-10-26
+      file: evidence/chargepoint/2026-10-26-token-email.md
+      note: >-
+        Eco-Movement's email with an expiring link to this network's token for its PCPR
+        API, sent as an "Authorization: Token" header to its OCPI 2.2.1 endpoints. The
+        token itself is not kept here.
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        ChargePoint's UK home page, its sitemap and its UK legal page were read; none links an
+        open data page, and the sitemap lists a UK guide to the regulations.
+      evidence_url: https://www.chargepoint.com/en-gb
+    - date: 2026-10-10
+      action: page_checked
+      summary: >-
+        ChargePoint's UK guide to the regulations was read; it links a form for requesting
+        data via API on the charge point operators that use its software.
+      quote: If you would like to request data via API on any CPOs we serve, you can do so here.
+      evidence_url: https://www.chargepoint.com/en-gb/blog/navigating-uk-public-charging-regulations-guide-charge-point-operators
+    - date: 2026-10-10
+      action: page_checked
+      summary: >-
+        ChargePoint's "PCPR Data Request" Google form was read, not submitted; it says the
+        request will be shared with Eco-Movement and an answer will come within 5 working
+        days.
+      quote: >-
+        Request data on the location, status, and properties of stations and networks using
+        ChargePoint station management software in the United Kingdom, in accordance with the
+        UK Public Charge Point Regulations. You will receive an answer within 5 working days.
+      evidence_url: https://docs.google.com/forms/d/e/1FAIpQLSeJ9Z3dyMdsBjaQ3pj9F3aOAXE4jstoHFBxwVq3wxs5lU5JLg/viewform
+    - date: 2026-10-23
+      action: request_sent
+      channel: web_form
+      summary: >-
+        Requested access to PCPR data for the ChargePoint platform networks through ChargePoint's Google form (choice "ChargePoint platform CPOs"), which is shared with Eco-Movement.
+    - date: 2026-10-26
+      action: key_granted
+      channel: email
+      summary: >-
+        Eco-Movement sent a token for this network's PCPR data by email, through an
+        expiring link, to be sent as an "Authorization: Token" header to its OCPI
+        2.2.1 endpoints. The token is kept as a GitHub Actions secret.
+      evidence_file: evidence/chargepoint/2026-10-26-token-email.md
+access_requested: 2026-10-23
+access_granted: 2026-10-26
+sources:
+  - url: https://www.chargepoint.com/en-gb
+    note: ChargePoint's UK home page (read 2026-10-10). No open data link.
+  - url: https://www.chargepoint.com/sitemap.xml
+    note: >-
+      ChargePoint's sitemap index and its two pages (read 2026-10-10). UK pages include blog
+      posts on charging regulations, such as a guide for charge point operators, but no open
+      data, OCPI or data request page.
+  - url: https://www.chargepoint.com/en-gb/legal
+    note: ChargePoint's UK legal information page (read 2026-10-10). No open data link.
+  - url: https://www.chargepoint.com/en-gb/blog/navigating-uk-public-charging-regulations-guide-charge-point-operators
+    note: >-
+      ChargePoint's UK guide to the regulations for charge point operators (read 2026-10-10).
+      Its open data section links the data request form and says the form leads to "an
+      external partner of ChargePoint".
+  - url: https://docs.google.com/forms/d/e/1FAIpQLSeJ9Z3dyMdsBjaQ3pj9F3aOAXE4jstoHFBxwVq3wxs5lU5JLg/viewform
+    note: >-
+      The "PCPR Data Request - ChargePoint station management software" Google form (read
+      2026-10-10, not submitted). Its disclaimer says ChargePoint is a technology provider
+      and "does not act as a Charge Point Operator beyond charging stations on its own
+      premises". Its network list offers "ChargePoint platform CPOs", Raw Charging, ev-point
+      and Lidl Great Britain Limited.
+findings:
+  - date: 2026-10-29
+    kind: data_quality
+    summary: >-
+      Every one of the 331 locations names ChargePoint as its operator and owner,
+      although the request form says this feed holds the data of 31 operators on the
+      ChargePoint platform.
+    handling: >-
+      The locations are shown under ChargePoint, as published. Which operator runs
+      each site cannot be told from the feed, and nothing is filled in from other
+      sources.
+    evidence_url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations/
+  - date: 2026-10-29
+    kind: data_quality
+    summary: >-
+      No price gives a VAT rate. Of the 167 energy prices in GBP, 120 are whole pence
+      as published and 106 once 20% is added, so whether they include VAT cannot be
+      told from the figures.
+    handling: >-
+      The prices are shown as published and marked "VAT not stated".
+    evidence_url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/tariffs/
+  - date: 2026-10-29
+    kind: data_quality
+    summary: >-
+      2 tariffs in US dollars, with every price zero, are the only tariffs named by
+      115 connectors at 37 locations.
+    handling: >-
+      Only GBP tariffs are shown, so these connectors show "Price unknown". Nothing is
+      converted.
+    evidence_url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/tariffs/
+  - date: 2026-10-29
+    kind: data_quality
+    summary: >-
+      Nine locations in England and Wales give time_zone "Europe/Jersey" (8) or
+      "Atlantic/St_Helena" (1), where the time zone is Europe/London.
+    handling: >-
+      The time zone is not used on the map, which shows every time in UK time. Nothing
+      is changed.
+    evidence_url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations/
+  - date: 2026-10-29
+    kind: data_quality
+    summary: >-
+      The same OCPI party, GB CPI, is used by three networks served from ChargePoint's
+      platform: ChargePoint's own feed, evpoint and RAW Charging, each with its own
+      token.
+    handling: >-
+      Each feed is shown under its own operator. Record ids start with the operator's
+      own id, so the three never share an id.
+    evidence_url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations/
+notes: >-
+  Its regulation 10 data is served by Eco-Movement's PCPR API (eco_movement_pcpr adapter),
+  with a token Eco-Movement sent on 2026-10-26, kept as the GitHub Actions secret
+  CHARGEPOINT_TOKEN. Every response on 2026-10-29 linked to a next page past the last
+  record, which the adapter does not follow. Eco-Movement's user guide says it creates the
+  location ids and may change them when it merges locations. On 2026-10-29 the feed
+  reported 331 locations and 149 tariffs. The network is the ChargePoint platform's own
+  CPOs; evpoint, Lidl and RAW Charging on the same platform each have their own token and
+  operator file.
+enabled: true

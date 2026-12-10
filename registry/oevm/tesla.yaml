@@ -1,0 +1,266 @@
+# yaml-language-server: $schema=schema.json
+id: tesla
+display_name: Tesla
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: ocpi_221
+# No base_url or endpoints: the daily run reads the addresses Tesla sent in its latest
+# credentials handshake from the handshake Worker each run, never a fixed copy (ADR 0025, D8).
+base_url: unknown
+endpoints: {}
+auth:
+  method: ocpi_handshake
+  name: Authorization
+  scheme: Token
+  # The handshake Worker's pull token. Tesla's own token comes from the Worker each run.
+  secret_name: OCPI_PULL_TOKEN
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: 2026-12-01
+  notes: >-
+    Neither Tesla's public developer page nor its signed-in Charging API documentation states
+    a rate limit (read 2026-10-13 and 2026-12-01). The 2 second gap is this project's own
+    choice. Each run makes one request to the handshake Worker, then reads Tesla's locations
+    and tariffs pages one at a time.
+supports_single_location: unknown
+cors: unknown
+attribution: >-
+  Contains data from Tesla published under the Public Charge Point Regulations 2023, used in
+  line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    Tesla shares its UK charging location data through an OCPI 2.2.1 connection made from
+    its developer portal. Neither the public developer page nor the signed-in Charging API
+    documentation and connection form states terms, a licence or a rate limit for the data
+    (read 2026-10-13, and the form again when it was submitted on 2026-12-01). Regulation
+    10(5) of the Public Charge Point Regulations 2023 requires reference and availability
+    data to be available to the public free of charge without any requirement to agree to
+    terms on its use, and DfT's guidance (updated 21 October 2024) says "Data must be open
+    in line with the Open Government Licence". On 2026-12-01 the repository owner decided
+    that, as Tesla publishes no terms for the data, it is used under the regulations, in
+    line with the Open Government Licence.
+  checked: 2026-12-01
+engagement:
+  status: key_on_request
+  evidence:
+    - date: 2026-10-13
+      url: https://developer.tesla.com/en_GB/docs/charging/roaming
+      note: >-
+        Tesla's developer page for charging roaming says the Tesla Roaming Portal is
+        available on a pilot and invitation basis only and gives an address to ask about
+        timing and availability. Connecting needs a Tesla Account and a request that Tesla
+        reviews. No account was created and no request was made.
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Tesla's website could not be read by this project's automated checks on 2026-10-10
+        (HTTP 403 for its UK home page and for an address tried for a Supercharger open data
+        support page), so its open data route is not yet known; it needs checking in a browser.
+      evidence_url: https://www.tesla.com/en_gb
+    - date: 2026-10-11
+      action: page_checked
+      summary: >-
+        Tesla's UK Supercharger, Supercharging and EV roaming pages, its legal page and its
+        site map were read in a browser. None of them describes open data, the Public Charge
+        Point Regulations or OCPI, and two addresses tried for such pages did not exist.
+      evidence_url: https://www.tesla.com/en_gb/supercharger
+    - date: 2026-10-13
+      action: page_checked
+      summary: >-
+        Tesla's developer page for charging roaming was read. It describes an OCPI connection
+        for which a party signs in with a Tesla Account and submits a connection scope,
+        authentication token, role, URL and party ID for Tesla to review, and says the
+        portal is currently open by invitation only.
+      quote: >-
+        The Tesla Roaming Portal is currently available on a pilot and invitation basis only
+      evidence_url: https://developer.tesla.com/en_GB/docs/charging/roaming
+    - date: 2026-10-13
+      action: page_checked
+      summary: >-
+        The repository owner signed in to Tesla's developer portal and read its Charging API
+        documentation and connection form, without submitting anything. They describe an
+        OCPI 2.2.1 credentials handshake started from the form, then locations and tariffs
+        shared by the scope chosen, US or UK, and state no terms, licence or rate limit.
+      quote: >-
+        Charging Location Data will be shared based on selected scope (i.e. UK sites).
+      evidence_url: https://developer.tesla.com/en_GB/dashboard/charging/roaming
+    - date: 2026-12-01
+      action: request_sent
+      channel: web_form
+      summary: >-
+        The repository owner submitted Tesla's Charging OCPI Connection form with a UK
+        scope, the NSP role, a three-letter party ID and the address of the project's OCPI
+        versions endpoint, for Tesla to review.
+      evidence_url: https://developer.tesla.com/en_GB/dashboard/charging/roaming/connection
+    - date: 2026-12-01
+      action: key_granted
+      summary: >-
+        Tesla connected through its OCPI 2.2.1 credentials handshake with the project's
+        handshake Worker within a minute of the form being submitted, and its portal shows
+        the UK connection as active. Tesla's token is held by the Worker; the daily run will
+        read Tesla's addresses from the latest handshake, never a fixed copy.
+      evidence_url: https://developer.tesla.com/en_GB/dashboard/charging/roaming/connection
+access_requested: 2026-12-01
+access_granted: 2026-12-01
+sources:
+  - url: https://www.tesla.com/en_gb
+    note: >-
+      Tesla's UK home page. Answered HTTP 403 to this project's automated checks on
+      2026-10-10, so it was not read.
+  - url: https://www.tesla.com/en_gb/support/charging/supercharger-open-data
+    note: >-
+      An address on Tesla's website tried for a Supercharger open data support page. It
+      answered HTTP 403 to this project's automated checks on 2026-10-10, so whether a page
+      exists at this address, and what it says, is unknown.
+  - url: https://www.tesla.com/en_gb/supercharger
+    note: >-
+      Tesla's UK Supercharger page, read in a browser on 2026-10-11 together with its UK
+      support pages on Supercharging, Supercharging for other EVs and EV roaming, its legal
+      page and https://www.tesla.com/sitemap.xml. No open data, regulations or OCPI page was
+      found; /en_gb/support/charging/open-data and /public-charge-point-regulations did not
+      exist.
+  - url: https://developer.tesla.com/en_GB/docs/charging/roaming
+    note: >-
+      Tesla's developer page "Getting Started" for charging roaming, read 2026-10-13. It is
+      on a different host from www.tesla.com, so the 2026-10-11 site map check did not
+      cover it. Steps: sign in with a Tesla Account (verified email and multi-factor
+      authentication), make a connection by giving a connection scope, authentication token,
+      role, URL and party ID, then "Tesla will validate the inputted information and pass
+      relevant data upon successful connection". States no licence, terms or rate limit.
+  - url: https://developer.tesla.com/en_GB/dashboard/charging/roaming
+    note: >-
+      Tesla's Charging API documentation, shown only after signing in; read by the
+      repository owner on 2026-10-13. Sections: Credentials ("Credentials module as defined
+      in OCPI 2.2.1 is used to perform handshake between Tesla systems and 3rd party
+      platform requesting tesla location data"), Locations ("Tesla is following OCPI 2.2.1
+      specs for location data, and has also extended the specs with additional fields") and
+      Tariffs. States no licence, terms or rate limit.
+  - url: https://developer.tesla.com/en_GB/dashboard/charging/roaming/connection
+    note: >-
+      Tesla's "Charging OCPI Connection" form, shown only after signing in; read by the
+      repository owner on 2026-10-13 and not submitted. Fields: connection scope (US or UK),
+      an authentication token that identifies the requester, role (EMSP, HUB, NAP, NSP or
+      OTHER), URL ("URL to OCPI Versions endpoint") and party ID, for which the form says a
+      requester with no ID may use a three-letter abbreviation of its name.
+  - url: https://github.com/MCRDavid/OEVM/blob/main/docs/adr/0025-ocpi-handshake-worker.md
+    note: >-
+      The source of Tesla's locations and tariffs addresses: Tesla's latest OCPI 2.2.1
+      credentials handshake with the project's handshake Worker (first registered
+      2026-12-01), read from the Worker at the start of each run. The addresses are never
+      written in this file, so a change Tesla makes is followed without an update here (D8
+      in ADR 0025).
+findings:
+  - date: 2026-10-13
+    kind: access
+    summary: >-
+      Tesla's developer page says the Tesla Roaming Portal, through which it offers an OCPI
+      connection, is currently available on a pilot and invitation basis only. A connection
+      needs a Tesla Account and a request that Tesla reviews. Neither the public page nor
+      the signed-in documentation states terms, a licence or a rate limit for the data.
+    handling: >-
+      Recorded as a possible source of Tesla's data. Nothing has been requested. Under the
+      OCPI 2.2.1 credentials handshake that the form starts, the requester supplies its own
+      token and the address of its own OCPI versions endpoint, and must host versions and
+      credentials endpoints that Tesla calls. The map is a static site, so on 2026-10-16 the
+      repository owner decided to answer those calls from a separate Cloudflare Worker that
+      only does the handshake (ADR 0025). The operator stays switched off until Tesla's terms
+      are read.
+    evidence_url: https://developer.tesla.com/en_GB/docs/charging/roaming
+  - date: 2026-10-13
+    kind: spec_conformance
+    summary: >-
+      Tesla's signed-in documentation says it extends OCPI 2.2.1. Locations gain
+      access_type and evse_count fields. Tariffs gain a CONGESTION_TIME price component and
+      min_vehicle_soc and min_congestion_threshold restrictions, none of which are in OCPI
+      2.2.1. The documentation also spells the connector field "tarrif_ids" (OCPI 2.2.1:
+      tariff_ids) and describes power_type and one status field in US terms ("DCFC, AC
+      Level 2"; "operational, under construction, planned, or decommissioned") rather than
+      OCPI 2.2.1 values.
+    handling: >-
+      Not fetched yet, so how the data really looks needs testing. Before Tesla prices are
+      shown, the adapter work must make sure a price that depends on these extensions is
+      never shown as if it had no condition; how such tariffs are shown is for the
+      repository owner to decide. Values that are not OCPI 2.2.1 values are recorded as
+      unknown, as for every operator.
+    evidence_url: https://developer.tesla.com/en_GB/dashboard/charging/roaming
+  - date: 2026-12-01
+    kind: access
+    summary: >-
+      Tesla connected through its OCPI 2.2.1 credentials handshake with the project's
+      handshake Worker on 2026-12-01, a minute after the repository owner submitted the
+      connection form with a UK scope. Tesla's credentials name it as a CPO with country
+      code US and party ID TSL, although the connection's scope is UK.
+    handling: >-
+      Recorded. The daily run reads Tesla's token and addresses from the Worker each run
+      (ocpi_handshake). The country and party codes on Tesla's own location records are
+      recorded here once the first run has read them; until then they are unknown.
+    evidence_url: https://developer.tesla.com/en_GB/dashboard/charging/roaming/connection
+  - date: 2026-12-01
+    kind: access
+    summary: >-
+      Tesla's developer pages, documentation and connection form state no terms, licence or
+      rate limit for its data.
+    handling: >-
+      The repository owner decided on 2026-12-01 to use the data under the Public Charge
+      Point Regulations 2023, in line with the Open Government Licence, as for other
+      operators that publish no terms for their data. Tesla is fetched 2 seconds apart.
+    evidence_url: https://developer.tesla.com/en_GB/docs/charging/roaming
+  - date: 2026-12-01
+    kind: data_quality
+    summary: >-
+      No price gives a VAT rate. At one site checked on 2026-12-01, Tesla's app showed
+      non-member prices of 78p and 44p per kWh where the feed gave 0.65 and 0.37, which
+      are those prices with 20% added; overnight the app showed 29p where the feed gave
+      0.25 (30p with 20% added).
+    handling: >-
+      By the repository owner's decision of 2026-12-01 recorded in vat_not_stated, VAT at
+      20% is added to every price that gives no VAT rate, and the price says this project
+      added it. The overnight difference of a penny is not explained. The tariffs are
+      published unchanged.
+    evidence_url: https://developer.tesla.com/en_GB/docs/charging/roaming
+    status: open
+ocpi_handshake:
+  decided: 2026-12-01
+  basis: >-
+    Tesla offers its UK data only through an OCPI 2.2.1 connection started from its developer
+    portal, in which it sends its own token and the addresses of its locations and tariffs
+    modules to the project's handshake Worker (ADR 0025). The repository owner set up the
+    Worker and the connection on 2026-12-01 and asked for Tesla to be switched on.
+  evidence_url: https://developer.tesla.com/en_GB/docs/charging/roaming
+  url_variable: OCPI_WORKER_URL
+congestion_fees:
+  decided: 2026-12-01
+  basis: >-
+    Tesla's signed-in Charging API documentation adds a price component CONGESTION_TIME, for
+    time charging after reaching a threshold state of charge, in hours with a step size of 1
+    second, and two tariff restrictions: min_vehicle_soc (from that state of charge, in
+    percent) and min_congestion_threshold (when the site is at least that congested, in
+    percent). On 2026-12-01 the repository owner decided to show the fee as an extra charge
+    with its conditions.
+  evidence_url: https://developer.tesla.com/en_GB/dashboard/charging/roaming
+vat_not_stated:
+  decided: 2026-12-01
+  basis: >-
+    Tesla's tariffs gave no VAT rate on 2026-12-01. At one site that day, the non-member
+    prices in Tesla's app were the feed's 0.65 and 0.37 pounds per kWh with 20% added (78p
+    and 44p); the overnight price was a penny under (29p for 0.25). The repository owner
+    compared them and decided on 2026-12-01 that VAT at 20% is added, so Tesla's prices on
+    the map include VAT and can be compared with other networks.
+  evidence_url: https://developer.tesla.com/en_GB/docs/charging/roaming
+  add_percent: 20
+notes: >-
+  Tesla offers its data through an OCPI 2.2.1 connection on its developer portal, open by
+  invitation during a pilot, with a UK scope ("Charging Location Data will be shared based on
+  selected scope (i.e. UK sites)"). The repository owner set up the handshake Worker,
+  oevm-ocpi in ocpi/ (ADR 0025), and Tesla connected on 2026-12-01. Each run reads Tesla's
+  token and current addresses from the Worker (ocpi_handshake) and fetches Tesla directly,
+  never recording an address or a token (D8). Congestion fees are shown as an extra charge
+  (congestion_fees). Still to check against the first real fetch: the publish flag,
+  Tesla's country and party codes, its other extensions (access_type, evse_count, the
+  documented spelling "tarrif_ids", US wording for power_type and status) and whether the
+  first fetch matches the documentation.
+enabled: true

@@ -1,0 +1,198 @@
+# yaml-language-server: $schema=schema.json
+id: osprey
+display_name: Osprey Charging
+ocpi_country_code: GB
+ocpi_party_id: OSP # Read from the feed's own locations on 2026-12-01.
+adapter: custom
+base_url: unknown
+endpoints:
+  locations:
+    url: https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
+    status: documented
+    note: >-
+      Given in Osprey's reply email of 2026-12-01 (evidence/osprey/2026-12-01-reply-email.md)
+      as its open data API, "returning both locations and tariff information in a single
+      payload".
+  tariffs:
+    url: https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
+    status: documented
+    note: The same response as locations, which holds the tariffs too.
+auth:
+  method: basic
+  name: null
+  secret_name: OSPREY_PASSWORD
+  username_secret_name: OSPREY_USERNAME # pragma: allowlist secret (a secret name only)
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: 2026-12-01
+  notes: >-
+    Osprey's reply of 2026-12-01 states no rate limit and says the data "is free to access".
+    The 2 second gap is this project's own choice. One response holds every location and
+    tariff, so a full run makes one request (about 1.8 MB, sent gzipped, on 2026-12-01).
+supports_single_location: unknown
+cors: unknown
+attribution: >-
+  Contains data from Osprey Charging published under the Public Charge Point Regulations
+  2023, used in line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    Osprey's reply of 2026-12-01 says the regulations' open data requirements "require us to
+    publish location and tariff information via a public API" and that the data "is free
+    to access". It states no licence, terms or rate limit for the data. DfT's guidance
+    (updated 21 October 2024) says "Data must be open in line with the Open Government
+    Licence". Osprey's terms and conditions (valid from 15 March 2023, read again on
+    2026-12-01) cover its charging services, app and website and say "The Services must
+    only be used for your personal non-commercial use"; under the repository owner's
+    standing reading of general website and charging terms, they are read as not covering
+    the open data, which Osprey publishes under the regulations, and regulation 10(5)
+    requires it to be available without terms on its use.
+  checked: 2026-12-01
+engagement:
+  status: key_on_request
+  evidence:
+    - date: 2026-10-10
+      url: https://www.ospreycharging.co.uk/post/consumer-charge-point-regulations
+      note: >-
+        Osprey's post "Consumer charge point regulations", dated 6 December 2023, says it
+        gives access to data through OCPI for three named groups. It gives no feed address
+        or request route.
+    - date: 2026-10-10
+      url: https://www.ospreycharging.co.uk/sitemap
+      note: Osprey's site map page lists no open data or regulations page.
+  log:
+    - date: 2026-10-10
+      action: page_checked
+      summary: >-
+        Osprey's post on the consumer charge point regulations was read; it describes access
+        to its OCPI data for three named groups and gives no feed address or request route.
+      quote: >-
+        Osprey adheres to the Open Charge Point Interface as a standard, allowing accurate
+        and open access to essential data for governmental bodies, Distribution Network
+        Operators, and Electricity System Operators.
+      evidence_url: https://www.ospreycharging.co.uk/post/consumer-charge-point-regulations
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Osprey's site map page was searched and lists no open data page, feed or request
+        route.
+      evidence_url: https://www.ospreycharging.co.uk/sitemap
+    - date: 2026-11-20
+      action: page_checked
+      summary: >-
+        In a browser on 2026-11-20, Osprey's home page, its sitemap (751 addresses), roaming,
+        contact, terms and pricing pages were read. The only regulations page is still the post
+        of 6 December 2023, unchanged, with no feed address or request route. The site gives a
+        freephone number, an email link and a contact page.
+      evidence_url: https://www.ospreycharging.co.uk/post/consumer-charge-point-regulations
+    - date: 2026-12-01
+      action: request_sent
+      channel: web_form
+      summary: >-
+        Requested access to Osprey's OCPI data under the Public Charge Point Regulations through the contact form on its website, which confirmed the enquiry was received.
+      evidence_url: https://www.ospreycharging.co.uk/post/consumer-charge-point-regulations
+    - date: 2026-12-01
+      action: key_granted
+      summary: >-
+        Osprey replied by email the same day with the address of its OCPI 2.2.1 open data
+        API and a username and password for it, saying the data is published under the
+        regulations, is free to access and holds locations and tariffs in one response. The
+        username and password are kept as GitHub Actions secrets.
+      quote: >-
+        Please note that the tariff present in the data we supply is not referenced by any of
+        the connectors but shows what the maximum price a user will pay on the Osprey Network.
+        Better prices will be available in the Osprey app and also through third-party MSPs.
+      evidence_file: evidence/osprey/2026-12-01-reply-email.md
+access_requested: 2026-12-01
+access_granted: 2026-12-01
+sources:
+  - url: https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
+    note: >-
+      Osprey's open data API, given in its reply email of 2026-12-01 with a username and
+      password (evidence/osprey/2026-12-01-reply-email.md). Recorded once on 2026-12-01:
+      410 locations and 1 tariff in one response.
+  - url: https://www.ospreycharging.co.uk/terms-conditions
+    note: >-
+      Osprey's terms and conditions, valid from 15 March 2023 (read again on 2026-12-01).
+  - url: https://www.ospreycharging.co.uk/post/consumer-charge-point-regulations
+    note: >-
+      Osprey's post "Consumer charge point regulations", dated 6 December 2023, with an
+      "Open Data." section (read 2026-10-10).
+  - url: https://www.ospreycharging.co.uk/sitemap
+    note: Osprey's site map page (read 2026-10-10).
+findings:
+  - date: 2026-10-10
+    kind: access
+    summary: >-
+      Osprey's post on the consumer charge point regulations describes access to its OCPI
+      data for governmental bodies, Distribution Network Operators and Electricity System
+      Operators, and does not say where the data is published or how anyone can ask for it.
+    handling: >-
+      Recorded only. Whether Osprey would give this project access is unknown until it is
+      asked.
+    evidence_url: https://www.ospreycharging.co.uk/post/consumer-charge-point-regulations
+    status: resolved
+    resolved_date: 2026-12-01
+  - date: 2026-12-01
+    kind: access
+    summary: >-
+      Osprey's open data API asks for a username and password, which Osprey sent by email
+      on 2026-12-01, the day they were asked for. Its post on the regulations still gives
+      no address or request route.
+    handling: >-
+      Both are kept as GitHub Actions secrets and sent with HTTP Basic sign-in, over https
+      only. The project's contact address, which is the username, is kept out of the
+      repository.
+    evidence_url: https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      The response is not an OCPI response object: it is an object holding a list of 410
+      locations under "locations" and a list of 1 tariff under "tariffs", with no
+      status_code or data (2026-12-01).
+    handling: >-
+      A custom adapter (adapters/osprey.py) reads both lists from one request and converts
+      the records as usual.
+    evidence_url: https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      The tariff gives its field names in camelCase (priceComponents, stepSize,
+      lastUpdated) rather than the snake_case names of OCPI 2.2.1, and has no country_code,
+      party_id or type. Locations use the OCPI 2.2.1 names (2026-12-01).
+    handling: >-
+      The adapter reads each camelCase name as its OCPI 2.2.1 equivalent, which has the
+      same meaning, without changing any value. The country code GB and party id OSP come
+      from the operator file, read from the feed's own locations.
+    evidence_url: https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      Location ids are 39 characters long and connector ids up to 54, where OCPI 2.2.1
+      allows 36 for each. One location, open around the clock, gives no time_zone, which
+      OCPI 2.2.1 requires (2026-12-01).
+    handling: >-
+      Read as sent: the ids are unique, and opening hours given round the clock need no
+      time zone.
+    evidence_url: https://apigw.ospreycharging.co.uk/portal/backend/opendata/ocpi221
+  - date: 2026-12-01
+    kind: documentation
+    summary: >-
+      Osprey's reply of 2026-12-01 says the tariff in its data is not referenced by any of
+      the connectors and shows the maximum price a user pays on its network, and that the
+      Osprey app and other providers offer better prices. In the response read that day,
+      every one of the 2,808 connectors names the one tariff, and its energy price with the
+      20% VAT it states equals the contactless price on Osprey's pricing page.
+    handling: >-
+      Each connector is priced from the tariff it names, as for any feed, so the map shows
+      the price for paying by contactless. The details of Osprey's locations say that
+      paying in the Osprey app is cheaper, without the app's prices (providers/osprey.yaml,
+      ADR 0034).
+    evidence_url: https://www.ospreycharging.co.uk/pricing
+notes: >-
+  Osprey's open data API was given on request by email on 2026-12-01, with a username and
+  password (secrets OSPREY_USERNAME and OSPREY_PASSWORD). No page on Osprey's own site offers
+  the API (checked 2026-11-20).
+enabled: true

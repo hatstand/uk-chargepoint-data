@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=schema.json
+id: apcoa
+display_name: APCOA
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: requested_no_reply
+  evidence:
+    - date: 2026-10-11
+      url: https://www.apcoa.co.uk/ev-charging-services/electric-vehicle-charging/electric-vehicle-charging
+      note: >-
+        APCOA's electric vehicle charging page says it offers charging at car parks nationwide,
+        paid through the APCOA Connect app or ScanPay. It gives no open data feed and no route
+        for requesting open data.
+  log:
+    - date: 2026-10-11
+      action: feed_searched
+      summary: >-
+        APCOA's UK websites, its full site index and its help centre were searched, and no open
+        data feed or route for requesting open data was found.
+      quote: APCOA offers accessible EV charging stations at car parks nationwide, so you can plug in and go.
+      evidence_url: https://www.apcoa.co.uk/ev-charging-services/electric-vehicle-charging/electric-vehicle-charging
+    - date: 2026-10-23
+      action: page_checked
+      summary: >-
+        In a browser on 2026-10-23, APCOA's legal page, help centre (EV Charging category and searches for open data, OCPI, charge point regulations, API and data request), APCOA Connect site and charging station map were read; none gives an open data feed or a data request route.
+      evidence_url: https://helpcentre.apcoa.com/hc/en-gb
+    - date: 2026-11-20
+      action: page_checked
+      summary: >-
+        In a browser on 2026-11-20, apcoa.co.uk's sitemap (1,000 addresses) and EV charging
+        pages were unchanged since 2026-10-23, with no open data route. Requests can go through
+        the help centre's "Submit a request" form.
+      evidence_url: https://helpcentre.apcoa.com/hc/en-gb
+    - date: 2026-12-01
+      action: request_sent
+      channel: web_form
+      summary: >-
+        Asked APCOA where its open charge point data under the Public Charge Point Regulations is published, through its help centre's request form (General Enquiry); no confirmation page was shown after sending.
+      evidence_url: https://helpcentre.apcoa.com/hc/en-gb
+access_requested: 2026-12-01
+access_granted: null
+sources:
+  - url: https://www.apcoa.co.uk/ev-charging-services/electric-vehicle-charging/electric-vehicle-charging
+    note: >-
+      APCOA's electric vehicle charging page (read 2026-10-11). Says "hundreds of charging
+      points" in its car parks, started and paid for through the APCOA Connect app, with
+      ScanPay QR codes at selected sites, and that "Payment for Tesla chargers can be made
+      directly on the Tesla App". No open data link.
+  - url: https://www.apcoa.co.uk/llms.txt
+    note: >-
+      APCOA's full UK site index (read 2026-10-11). Its charging pages are "Find a charging
+      station", "Electric Vehicle Charging" and the EV charging FAQs; no open data, OCPI or
+      regulations page is listed. The EV charging FAQs page (read the same day) gives an EV
+      helpline number for charging problems and no open data link. The home page, legal page
+      and sitemap had no open data link either.
+  - url: https://uk.apcoa.com/business-lines/charging/
+    note: >-
+      APCOA UK's business page on charging (read 2026-10-11): "In the UK, we already have
+      c.1,000 EV charging stations available in car parks operated by APCOA." No open data
+      link.
+  - url: https://helpcentre.apcoa.com/hc/en-gb
+    note: >-
+      APCOA's help centre, searched on 2026-10-11 for "open data", "charge point regulations"
+      and "OCPI"; no article about open data was found.
+  - url: https://www.cittimagazine.co.uk/news/electric-vehicles-charging/network-rail-equips-car-parks-with-ev-chargepoints.html
+    note: >-
+      Trade press report of 18 July 2022 (read 2026-10-11), used as a pointer only: Network
+      Rail installed 450 chargers, rising to 833, in station car parks run by APCOA, with
+      Compleo hardware and software, a contract managed by E.ON, and payment through the
+      APCOA Connect app. Who is the operator of record for these charge points is not stated.
+findings: []
+notes: >-
+  APCOA runs its own public charging network in the car parks it operates, which drivers use
+  through the APCOA Connect app; on 2026-10-11 its UK business page gave about 1,000 charging
+  stations. No open data feed or request route was found on its own websites on 2026-10-11.
+  The next step is a written request asking where its open data under regulation 10 is
+  published. Some APCOA car parks host Tesla chargers, which are Tesla's own data. Chargers
+  in Network Rail station car parks run by APCOA are paid through the same app; whether APCOA,
+  Network Rail or another company is their operator of record is unknown, so the request
+  should ask that too.
+enabled: false

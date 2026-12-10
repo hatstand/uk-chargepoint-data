@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=schema.json
+id: charge_my_street
+display_name: Charge My Street
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: no_public_feed_found
+  evidence:
+    - date: 2026-10-10
+      url: https://chargemystreet.co.uk/
+      note: >-
+        Charge My Street's home page has no open data, regulations or charge point data link.
+        Its charge page gives no open data feed or route for requesting open data, and its
+        sitemap address answered "not found".
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Charge My Street's home page and charge page were read and its sitemap address was
+        tried, and no open data feed or route for requesting open data was found.
+      evidence_url: https://chargemystreet.co.uk/
+    - date: 2026-10-17
+      action: feed_searched
+      summary: >-
+        Charge My Street's home page was read again and no open data feed was found. Fuuse's
+        case study says Fuuse has run Charge My Street's network from the start; Fuuse
+        customers each have location and tariff data links to publish.
+      evidence_url: https://fuuse.io/charge-my-street
+access_requested: null
+access_granted: null
+sources:
+  - url: https://chargemystreet.co.uk/
+    note: >-
+      Charge My Street's home page (read 2026-10-10). Calls Fuuse "our partnered app" and
+      links Fuuse's driver terms; no open data link.
+  - url: https://chargemystreet.co.uk/charge
+    note: Charge My Street's charge page (read 2026-10-10). No open data link.
+  - url: https://fuuse.io/charge-my-street
+    note: >-
+      Fuuse's Charge My Street case study (read 2026-10-17): "Fuuse have been powering
+      Charge My Street's network from the very beginning."
+  - url: https://support.fuuse.io/hc/en-gb/articles/4696535102239-Open-Data-Access-ODA-Links-Overview
+    note: >-
+      Fuuse's help article "Open Data Access (ODA) Links - Overview" (updated 2026-09-07,
+      read 2026-10-17). Each Fuuse customer has a "Location Data Link" and a "Tariff Data
+      Link" and is expected to publish them on its own website.
+findings: []
+notes: >-
+  No open data feed or request route was found on Charge My Street's own website on
+  2026-10-10 or 2026-10-17. Its network runs on Fuuse, which gives each customer location and
+  tariff data links to publish, so a written request could ask where those are published.
+enabled: false

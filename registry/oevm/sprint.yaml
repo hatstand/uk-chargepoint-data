@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=schema.json
+id: sprint
+display_name: Sprint
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: possibly_out_of_scope
+  evidence: []
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Sprint's website could not be read by this project's automated checks on 2026-10-10
+        (no answer, then its address could not be found), so its open data route is not yet
+        known; it needs checking in a browser.
+      evidence_url: https://www.sprintev.co.uk/
+    - date: 2026-10-23
+      action: page_checked
+      summary: >-
+        In a browser on 2026-10-23, sprintev.co.uk did not resolve and no UK charging network called Sprint was found; the only similar name found was an engineering firm working on vehicle-side and wireless charging.
+      evidence_url: https://sprintev.co.uk/
+access_requested: null
+access_granted: null
+sources:
+  - url: https://www.sprintev.co.uk/
+    note: >-
+      Sprint's home page address as recorded in this project's survey. On 2026-10-10 the
+      first automated check had no answer (HTTP 502 through the research proxy) and a second
+      could not find the address (DNS lookup failed), so it was not read.
+findings: []
+notes: >-
+  No UK public charging network called Sprint was found on 2026-10-23. Kept as a record only, to drop unless the source of the name can be found.
+enabled: false

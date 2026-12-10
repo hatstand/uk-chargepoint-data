@@ -1,0 +1,202 @@
+# yaml-language-server: $schema=schema.json
+id: clenergy_ev
+display_name: Clenergy EV
+ocpi_country_code: GB
+ocpi_party_id: CEV # Confirmed from the feed's own country_code and party_id on 2026-10-09.
+adapter: ocpi_221
+base_url: unknown
+endpoints:
+  locations:
+    url: https://api.clenergy.online/development/pcpr/locations
+    status: documented
+    note: Linked as "locations" from Clenergy EV's open data page (read 2026-10-09).
+  tariffs:
+    url: https://api.clenergy.online/development/pcpr/tariffs
+    status: documented
+    note: Linked as "tariffs" from Clenergy EV's open data page (read 2026-10-09).
+response_envelope: data_list
+auth:
+  method: none
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 11
+  limits: []
+  limits_checked: 2026-10-09
+  notes: >-
+    Clenergy EV's open data page states no rate limit. Responses carry X-RateLimit-Limit 6
+    with no window stated (see findings). The 11 second gap is this project's own choice: it
+    would stay within 6 requests a minute, plus a 1 second margin, if that is what the
+    header means. Each file holds every record, so a full run makes two requests (about 2.2
+    MB on 2026-10-09).
+supports_single_location: needs_testing
+cors: supported # access-control-allow-origin "*" on 2026-10-09
+attribution: >-
+  Contains data from Clenergy EV published under the Public Charge Point Regulations 2023,
+  used in line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    Clenergy EV's open data page says the data "can be found here to meet UK Government
+    Public Charge Point Regulations" and links the locations and tariffs files. It states
+    no licence or terms for the data, and the site's footer links no terms of use, only a
+    privacy policy and a complaints policy (read 2026-10-09). Regulation 10(5) of the
+    Public Charge Point Regulations 2023 requires the data to be available without terms
+    on its use, and DfT's guidance says "Data must be open in line with the Open
+    Government Licence".
+  checked: 2026-10-09
+swapped_coordinates:
+  decided: 2026-10-09
+  basis: >-
+    Where a location's latitude and longitude are obviously the wrong way round, the
+    repository owner decided to show it in the right place rather than leave it off the
+    map, with the operator's own figures kept and the correction shown on the map and
+    recorded in the findings below. On the same day the owner decided a longitude
+    obviously missing its minus sign is corrected the same way.
+vat_not_stated:
+  decided: 2026-10-22
+  basis: >-
+    Clenergy EV's feed gives no VAT rate on any price, and its website gives no charging
+    prices to compare (read 22 October 2026). Of the 126 prices per kWh in pounds in its
+    tariffs file of 22 October 2026, 120 come to a whole penny, to within 0.02p, once 20%
+    is added (for example 0.4167 becomes 50p and 0.5417 becomes 65p), while only 23 are
+    whole pence as published. This suggests prices with VAT at 20%, the UK standard rate
+    on public charging, taken off; that is inferred from the figures, not stated by
+    Clenergy EV. The repository owner decided that VAT at 20% is added, so prices on the
+    map all include VAT and can be compared.
+  evidence_url: https://api.clenergy.online/development/pcpr/tariffs
+  add_percent: 20
+engagement:
+  status: open_anonymous
+  evidence:
+    - date: 2026-10-09
+      url: https://www.clenergy-ev.com/open-data/
+      note: >-
+        Links "locations" and "tariffs" on api.clenergy.online in "a machine-readable OCPI
+        format" and states no licence, terms or rate limit.
+access_requested: null
+access_granted: null
+sources:
+  - url: https://www.clenergy-ev.com/open-data/
+    note: >-
+      Clenergy EV's open data page, read on 2026-10-09. Gives the two links. Answers
+      automated requests normally.
+findings:
+  - date: 2026-10-09
+    kind: spec_conformance
+    summary: >-
+      Responses wrap the records as {"name": "OK", "message": "ok", "data": [...], "error":
+      null, "forcelogout": false}, with no status_code or timestamp. OCPI 2.2.1 section 4.1.7
+      describes a response object with status_code and timestamp. The records themselves
+      follow OCPI 2.2.1.
+    handling: >-
+      The operator file sets response_envelope to data_list, so the adapter accepts a list
+      in data with no status_code and stops if error is set. Every other feed is still
+      checked strictly.
+    evidence_url: https://api.clenergy.online/development/pcpr/locations
+  - date: 2026-10-09
+    kind: documentation
+    summary: >-
+      Responses carry X-RateLimit-Limit 6, X-RateLimit-Remaining and X-RateLimit-Reset
+      headers. No page states the window or whether the limit is per path.
+    handling: >-
+      Treated as unknown. The project leaves 11 seconds between requests and makes two
+      requests a run.
+    evidence_url: https://api.clenergy.online/development/pcpr/tariffs
+  - date: 2026-10-09
+    kind: documentation
+    summary: The feed address contains the word "development".
+    handling: >-
+      Used as published, since the operator's open data page links it. The feed health
+      page will show any change.
+    evidence_url: https://www.clenergy-ev.com/open-data/
+  - date: 2026-10-09
+    kind: data_quality
+    summary: >-
+      The operator field is null on every location (1,400 on 2026-10-09), and tariffs have
+      no country_code or party_id.
+    handling: >-
+      Locations show Clenergy EV, the name of the operator publishing the feed. Tariff ids
+      use the party GB CEV from the operator file.
+    evidence_url: https://api.clenergy.online/development/pcpr/locations
+  - date: 2026-10-09
+    kind: data_quality
+    summary: >-
+      Every location's last_updated is the time of the request, so it does not show when a
+      location last changed. Each EVSE's last_updated varies.
+    handling: Kept as published.
+    evidence_url: https://api.clenergy.online/development/pcpr/locations
+  - date: 2026-10-09
+    kind: data_quality
+    summary: >-
+      Every location has country GBR, but some coordinates are outside the UK (for example
+      in the Caribbean, Canada and Ireland).
+    handling: >-
+      Only locations whose coordinates are in the UK are shown, so these are left off the
+      map and listed in the manifest as not mapped. Until 2026-10-09 the map used latitude
+      and longitude limits that also took in the Republic of Ireland, so 6 locations in
+      Dublin and Maynooth were shown; since then the UK's own outline is used (ADR 0017).
+    evidence_url: https://api.clenergy.online/development/pcpr/locations
+  - date: 2026-10-09
+    kind: data_quality
+    summary: >-
+      One location, "UoL MSCP 1" in Leeds (postcode given as "N/A"), has longitude
+      1.551283, which is in the North Sea. Leeds is at about longitude -1.55, west of the
+      Greenwich meridian, so the minus sign appears to be missing.
+    handling: >-
+      Until 2026-10-09 it was shown in the sea, because it fell inside the map's old
+      latitude and longitude limits. By the repository owner's decision (swapped_coordinates
+      above), it is now shown with the minus sign added, and its details on the map say so
+      and give the operator's own figures. The manifest lists it as corrected.
+    evidence_url: https://api.clenergy.online/development/pcpr/locations
+  - date: 2026-10-09
+    kind: data_quality
+    summary: >-
+      Two locations with UK postcodes are published with latitude and longitude the wrong
+      way round, which puts them outside the UK: "UBI 98 Southwell Road (98)" (SE5 9PG) as
+      latitude -0.09703, longitude 51.467819, and "Liberty Building" (LS3 1HF) as latitude
+      -1.56237, longitude 53.80797. A third, "St Angela's Lakeside Aparthotel", has the
+      same pattern but an Irish postcode, and swapped back it is in County Sligo, Ireland.
+    handling: >-
+      By the repository owner's decision (swapped_coordinates above), the two with UK
+      postcodes are shown with the figures swapped back, and their details on the map say
+      so and give the operator's own figures. The manifest lists them as corrected. The
+      one in Ireland is left off the map.
+    evidence_url: https://api.clenergy.online/development/pcpr/locations
+  - date: 2026-10-09
+    kind: data_quality
+    summary: >-
+      5 of 129 tariffs are in a currency other than GBP (3 EUR, 1 USD, 1 CAD on
+      2026-10-09).
+    handling: Their connectors show "Price unknown". Currencies are never converted.
+    evidence_url: https://api.clenergy.online/development/pcpr/tariffs
+  - date: 2026-10-22
+    kind: data_quality
+    summary: >-
+      Tariff price components give no VAT rate (142 components on 2026-10-22). OCPI 2.2.1
+      says an omitted VAT means no VAT is applicable. Clenergy EV's website gives no
+      charging prices to compare. Of the 126 prices per kWh in pounds, 120 come to a whole
+      penny, to within 0.02p, once 20% is added, against 23 as published. Of the 12
+      operators fetched in the daily run of 22 October 2026, 10 give a VAT rate on their
+      prices and 2, char.gy and Clenergy EV, give none.
+    handling: >-
+      Until 2026-10-22 prices were shown as published and marked "excluding VAT, VAT not
+      stated". Since then, by the repository owner's decision recorded in vat_not_stated,
+      VAT at 20% is added to every price that gives no VAT rate, and the price says this
+      project added it. Reading the prices as excluding VAT is inferred from the figures
+      and needs confirming by Clenergy EV. The tariffs are published unchanged.
+    evidence_url: https://api.clenergy.online/development/pcpr/tariffs
+  - date: 2026-10-30
+    kind: spec_conformance
+    summary: >-
+      All 1,414 locations give parking_type "UNKNOWN" (read 2026-10-30), which is not one of
+      the OCPI 2.2.1 ParkingType values.
+    handling: >-
+      Recorded as unknown, so no parking type is shown for these locations.
+    evidence_url: https://api.clenergy.online/development/pcpr/locations
+notes: >-
+  Clenergy EV's files are OCPI 2.2.1 records inside a different wrapper, so the ocpi_221
+  adapter reads them with response_envelope set to data_list (task A6 in
+  docs/ADAPTERS_PLAN.md).
+enabled: true

@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=schema.json
+id: instavolt
+display_name: InstaVolt
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+engagement:
+  status: signed_agreement_required
+  evidence:
+    - date: unknown
+      url: https://instavolt.co.uk/public-charge-point-regulation-data/
+      note: InstaVolt's page refers to an "Open Data Agreement".
+  log:
+    - date: 2026-10-09
+      action: page_checked
+      summary: >-
+        InstaVolt's open data page was re-read. It asks for requests by email, says it will
+        send its Open Data Agreement to sign and return, and then issue access credentials.
+      evidence_url: https://instavolt.co.uk/public-charge-point-regulation-data/
+access_requested: null
+access_granted: null
+sources: []
+notes: >-
+  Before signing any agreement, ask in writing whether the data may be republished with
+  attribution, and record the reply as evidence (blueprint section 2).
+enabled: false

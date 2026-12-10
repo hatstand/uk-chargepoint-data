@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=schema.json
+id: joju
+display_name: Joju
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: requested_no_reply
+  evidence: []
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Joju's website could not be read by this project's automated checks on 2026-10-10 (a
+        failed secure connection, then HTTP 503), so its open data route is not yet known; it
+        needs checking in a browser.
+      evidence_url: https://jojucharging.com/
+    - date: 2026-10-11
+      action: page_checked
+      summary: >-
+        Read in a browser: jojucharging.com failed to connect securely and joju.co.uk redirects to
+        Joju Solar. A Joju Solar post says "Our Joju installed charge points, running on the Mer
+        network, have hit a 10 million kWh milestone". No open data page was found in its sitemap.
+      evidence_url: https://www.jojusolar.co.uk/a-10-million-kwh-milestone-joju-and-mer-ev-charging/
+    - date: 2026-10-23
+      action: feed_searched
+      summary: >-
+        Checked Mer UK's open data feed (https://uk.mer.eco/wp-json/ozev/v1/data) for Joju sites.
+        It held 175 locations, all with operator "Mer" and suboperator "Mer Fleet Services Ltd".
+        No owner, operator, name or other field mentions Joju, and only 2 locations have London
+        postcodes. It has no Portsmouth or Eastleigh (Hampshire) locations, where a browser check
+        the same day found Joju runs public chargers. So Joju's own Hampshire network is not in
+        Mer UK's feed; whether any other Joju-installed chargers are in it is unknown.
+      evidence_url: https://uk.mer.eco/live-charge-point-data/
+    - date: 2026-11-20
+      action: page_checked
+      summary: >-
+        In a browser on 2026-11-20, Joju Solar's Joju Charging pages (on-street, council car
+        parks and destination charging) name council customers but have no open data page.
+        Requests can go through its contact page or its support desk.
+      evidence_url: https://www.jojusolar.co.uk/contact-us/
+    - date: 2026-12-01
+      action: request_sent
+      channel: support_ticket
+      summary: >-
+        Asked Joju where its open charge point data under the Public Charge Point Regulations is published, through a ticket on its support desk, which confirmed the ticket was created.
+      evidence_url: https://www.jojusolar.co.uk/contact-us/
+access_requested: 2026-12-01
+access_granted: null
+sources:
+  - url: https://jojucharging.com/
+    note: >-
+      Joju's home page. On 2026-10-10 the first automated check failed while setting up the
+      secure connection and a second answered HTTP 503, so it was not read.
+findings: []
+notes: >-
+  Joju says its installed chargers run on the Mer network. Mer UK's feed checked on 2026-10-23
+  names no Joju sites and has none of Joju's Hampshire sites (Portsmouth, Eastleigh). Next
+  step: a written request to Joju (https://www.jojusolar.co.uk/) for its network's open data,
+  once the request wording is agreed.
+enabled: false

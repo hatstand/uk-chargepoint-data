@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=schema.json
+id: hubsta
+display_name: Hubsta
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: possibly_out_of_scope
+  evidence: []
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Hubsta's website could not be read by this project's automated checks on 2026-10-10
+        (no answer, then its address could not be found), so its open data route is not yet
+        known; it needs checking in a browser.
+      evidence_url: https://hubsta.co.uk/
+    - date: 2026-10-23
+      action: page_checked
+      summary: >-
+        In a browser on 2026-10-23, hubsta.co.uk and www.hubsta.co.uk did not resolve. Mer UK's feed (one request that day) lists Business Durham NETPark, a site press reports named as on the Hubsta network.
+      evidence_url: https://uk.mer.eco/news/mer-acquires-elmtronics-expandong-its-uk-ev-charging-business/
+access_requested: null
+access_granted: null
+sources:
+  - url: https://hubsta.co.uk/
+    note: >-
+      Hubsta's home page address as recorded in this project's survey. On 2026-10-10 the
+      first automated check had no answer (HTTP 502 through the research proxy) and a second
+      could not find the address (DNS lookup failed), so it was not read.
+findings: []
+notes: >-
+  Inferred on 2026-10-23, not confirmed by Hubsta: its sites appear to be covered by Mer UK's feed, which is switched on. Hubsta's domains no longer answer. Mer bought Elmtronics on 5 January 2022 (Mer's own news page), and Mer UK's feed lists Business Durham NETPark, a site press reports named as on the Hubsta network.
+enabled: false

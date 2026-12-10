@@ -1,0 +1,4 @@
+repository: https://github.com/MCRDavid/OEVM
+commit: 1acdff774a8db7b66cdd3e2020d0ac0676072831
+path: operators/
+licence: Apache-2.0 (see LICENSE in this folder)

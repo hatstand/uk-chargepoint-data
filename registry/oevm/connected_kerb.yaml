@@ -1,0 +1,223 @@
+# yaml-language-server: $schema=schema.json
+id: connected_kerb
+display_name: Connected Kerb
+# Read from the records on 2026-12-01: every charging pool gives country_code GB and
+# party_id CK0. Tariffs carry neither, so these are used for them.
+ocpi_country_code: GB
+ocpi_party_id: CK0
+adapter: custom
+base_url: https://api.cpms.connectedkerb.co.uk
+endpoints:
+  locations:
+    url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/charging-pools
+    status: documented
+    note: >-
+      Listed in Connected Kerb's API documentation (read 2026-12-01), which its reply of
+      2026-12-01 pointed to, as GET /api/2.2.1/v1/charging-pools: sites in a shape close to
+      OCPI 2.2.1 Locations, in pages of up to 1000 (limit) inside a pagination object. On
+      2026-12-01 it sent 2,623 pools in 3 pages of 1000 (totalCount 2623, totalPages 3).
+  tariffs:
+    url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/tariffs
+    status: documented
+    note: >-
+      Listed in the same documentation as GET /api/2.2.1/v1/tariffs, paged the same way. On
+      2026-12-01 it sent 125 tariffs in one page.
+auth:
+  method: header
+  name: Authorization
+  secret_name: CONNECTED_KERB_TOKEN
+rate_limit:
+  min_seconds_between_requests: 4
+  limits:
+    - publisher: >-
+        Connected Kerb's API server, api.cpms.connectedkerb.co.uk (X-RateLimit-Limit and
+        X-RateLimit-Reset response headers)
+      requests: 20
+      per_seconds: 60
+      quote: "x-ratelimit-limit: 20, x-ratelimit-remaining: 19, x-ratelimit-reset: 60"
+      source_url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/tariffs
+      checked: 2026-12-01
+  limits_checked: 2026-12-01
+  notes: >-
+    Connected Kerb's API documentation and its reply of 2026-12-01 state no rate limit. Every
+    response on 2026-12-01, from both endpoints, carried X-RateLimit-Limit 20, with
+    X-RateLimit-Reset counting down from 60 seconds, read as 20 requests a minute. The 4
+    second gap (60 / 20 plus a 1 second margin) applies to every request to the host.
+supports_single_location: needs_testing # GET /charging-pools/{chargingPoolId} is documented, not tried
+cors: supported # access-control-allow-origin: * seen on 2026-12-01
+attribution: >-
+  Contains data from Connected Kerb published under the Public Charge Point Regulations 2023,
+  used in line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    Connected Kerb gave the address of its API documentation and an access token in its reply
+    of 2026-12-01 to a request for its data under the Public Charge Point Regulations 2023.
+    Neither the reply nor the documentation (an OpenAPI description, "Connected Kerb CPMS
+    Public API" version 1.0.0, read 2026-12-01, whose information section names no terms of
+    service) states a licence, terms or a rate limit for the data. DfT's guidance (updated
+    21 October 2024) says "Data must be open in line with the Open Government Licence", and
+    regulation 10(5) requires the data to be available without terms on its use. Under the
+    repository owner's standing rule of 2026-10-10, operators whose data has no terms of its
+    own are switched on without asking again.
+  checked: 2026-12-01
+engagement:
+  status: key_on_request
+  evidence:
+    - date: 2026-12-01
+      url: https://api.cpms.connectedkerb.co.uk/api-docs
+      note: >-
+        Connected Kerb's API documentation (OpenAPI 3.0, "Connected Kerb CPMS Public API"
+        1.0.0), which asks for an API key in the Authorization header.
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Connected Kerb's home page and its "Data" page are built by JavaScript and showed only
+        their titles to this project's automated checks on 2026-10-10, and its sitemap lists
+        no page whose address mentions open data or the regulations, so its open data route
+        is not yet known; it needs checking in a browser.
+      evidence_url: https://connectedkerb.com/our-technology/data/
+    - date: 2026-11-20
+      action: page_checked
+      summary: >-
+        In a browser on 2026-11-20, Connected Kerb's "Regulatory Data" footer link was still a
+        reliability report (a PDF last modified 16 February 2026), and no open data feed or
+        request route was found. Requests can go through its contact page.
+      evidence_url: https://connectedkerb.com/contact-us/
+    - date: 2026-12-01
+      action: request_sent
+      channel: email
+      summary: >-
+        Asked Connected Kerb where its open charge point data under the Public Charge Point Regulations is published, through an email to the support address named on its contact page.
+      evidence_url: https://connectedkerb.com/contact-us/
+    - date: 2026-12-01
+      action: key_granted
+      summary: >-
+        Connected Kerb replied by email the same day with the address of its API documentation
+        and an individual access token. The token is kept as a GitHub Actions secret.
+      evidence_file: evidence/connected_kerb/2026-12-01-reply-email.md
+access_requested: 2026-12-01
+access_granted: 2026-12-01
+sources:
+  - url: https://connectedkerb.com/
+    note: >-
+      Connected Kerb's home page (read 2026-10-10). Built by JavaScript; only its title,
+      "Electric Vehicle Charging Points | Connected Kerb", was readable.
+  - url: https://connectedkerb.com/sitemap.xml
+    note: >-
+      Connected Kerb's sitemap (read 2026-10-10). Lists 287 pages, none with open data,
+      OCPI or the regulations in its address. It lists a page at /our-technology/data/.
+  - url: https://connectedkerb.com/our-technology/data/
+    note: >-
+      Connected Kerb's "Data" page (read 2026-10-10). Built by JavaScript; only its title,
+      "Connected Kerb | Data", was readable, so whether it covers open data is unknown.
+  - url: https://api.cpms.connectedkerb.co.uk/api-docs
+    note: >-
+      Connected Kerb's API documentation (read 2026-12-01), given in its reply of 2026-12-01.
+      Lists charging pools, charging points, tariffs and charge records (charge records only
+      for partners), each paged with page, offset and limit (at most 1000). States no rate
+      limit and no terms for the data.
+findings:
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      The API sends charging pools and tariffs as {"pagination": {...}, "data": [...]}, with no
+      OCPI response wrapper (status_code, status_message, timestamp), and pages them by page
+      and limit numbers in a pagination object rather than by Link and X-Total-Count headers.
+      A charging pool has the fields of an OCPI 2.2.1 Location.
+    handling: >-
+      A custom adapter (adapters/connected_kerb.py) asks for 1000 records a page, reads every
+      page up to totalPages, and treats a fetch with fewer records than totalCount as failed.
+      Each pool is read as an OCPI 2.2.1 Location.
+    evidence_url: https://api.cpms.connectedkerb.co.uk/api-docs
+    status: open
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      Tariff price components give stepSize rather than OCPI 2.2.1's step_size, and the
+      documentation names the connector field tariif_ids, while the feed sends tariff_ids.
+    handling: >-
+      stepSize is read as step_size, which has the same meaning; tariff_ids is read as sent.
+    evidence_url: https://api.cpms.connectedkerb.co.uk/api-docs
+    status: open
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      Tariffs have no type, and their elements have no restrictions: the API's documented
+      tariff has no field for either. On 2026-12-01, 46 of the 125 tariffs listed two to six
+      elements with different prices per kWh and no condition saying when each applies, and
+      7,677 of the 9,882 connectors named at least one such tariff. 6,610 connectors named
+      three tariffs each, with nothing to say which applies to whom.
+    handling: >-
+      By the repository owner's decision of 2026-12-01 (untimed_price_elements, ADR 0036),
+      such a tariff shows every price it lists, from the lowest to the highest, and says its
+      price depends on conditions the feed does not give, rather than only the first price,
+      which OCPI 2.2.1 would apply. Every tariff a connector names is listed, cheapest first,
+      as for other operators.
+    evidence_url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/tariffs
+    status: open
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      654 of the 2,623 charging pools give directions as one DisplayText object rather than a
+      list, and connectors carry a status of their own with values outside OCPI 2.2.1, such as
+      SUSPENDED_EV, FAULTED and OCCUPIED.
+    handling: >-
+      Directions are read as a list of one, as for Monta (ADR 0030). Connector statuses are
+      not used; each EVSE's own status, which uses OCPI 2.2.1 values, is shown.
+    evidence_url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/charging-pools
+    status: open
+  - date: 2026-12-01
+    kind: data_quality
+    summary: >-
+      No connector gives max_electric_power. Among the published voltages and currents, 4
+      single-phase AC connectors give 400 V and 32 A, 15 DC connectors give 230 V and 32 A,
+      one single-phase AC connector gives 32 V and 230 A, one three-phase AC connector gives
+      0 V and 0 A, and 387 single-phase AC connectors give 220 V. 851 EVSEs, 845 of them
+      REMOVED, have no connectors.
+    handling: >-
+      Power is worked out from the voltage and current as published, so the 400 V connectors
+      show 12.8 kW and the 230 V DC connectors 7.36 kW; the connector with 0 V and 0 A has its
+      power recorded as unknown. Nothing is corrected from another source.
+    evidence_url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/charging-pools
+    status: open
+  - date: 2026-12-01
+    kind: data_quality
+    summary: >-
+      47 of the 2,623 charging pools have publish set to false; every one has "[Archived"
+      in its name and only REMOVED EVSEs. 5 published pools have no EVSEs and 32 have only
+      REMOVED EVSEs.
+    handling: >-
+      Pools with publish false are not kept. The others are shown as published.
+    evidence_url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/charging-pools
+    status: open
+  - date: 2026-12-03
+    kind: data_quality
+    summary: >-
+      The charging pools come in pages of at most 1,000, and the documentation gives no sort
+      order to ask for. On 2026-12-03 the three pages held 2,624 records, as totalCount said,
+      but 24 of them came twice and 24 other pools were not sent, so they were missing from
+      the map that day. On 2026-12-02 every pool came once. On 2026-12-04 the first read
+      gave 2,609 different pools of 2,644, two reads together 2,628, and three all 2,644.
+      On 2026-12-05 four reads were needed (2,618, 2,644, 2,650, then all 2,651).
+    handling: >-
+      When fewer different records arrive than totalCount, every page is read again, up to
+      eight reads in all, keeping the last copy of each pool; if some are still missing, the
+      fetch fails and the map keeps the last complete copy (ADR 0018).
+    evidence_url: https://api.cpms.connectedkerb.co.uk/api-docs
+    status: open
+untimed_price_elements:
+  decided: 2026-12-01
+  basis: >-
+    Connected Kerb's API has no field for tariff types or for the conditions of a tariff's
+    elements, and 46 of its 125 tariffs listed two to six elements with different prices per
+    kWh on 2026-12-01. OCPI 2.2.1 would apply only the first, which may not be the price in
+    force, so the repository owner chose on a decision card to show every price as a range,
+    saying the feed does not give when each applies.
+  evidence_url: https://api.cpms.connectedkerb.co.uk/api/2.2.1/v1/tariffs
+notes: >-
+  Connected Kerb's "Regulatory Data" link gives a reliability report, not its regulation 10 data
+  (checked 2026-11-20). It sent an access token on 2026-12-01 in reply to an emailed request.
+enabled: true

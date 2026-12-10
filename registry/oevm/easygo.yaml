@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=schema.json
+id: easygo
+display_name: "EasyGo"
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: possibly_out_of_scope
+  evidence:
+    - date: 2026-10-23
+      url: https://evroam.org.uk/_functions/getRegister
+      note: >-
+        The EV Roam ID register lists "EasyGo Charging Limited" with operator ID GB*EGO and website https://easygo.co.uk/
+        (read 2026-10-23). The register names companies and IDs, not chargers.
+  log:
+    - date: 2026-10-23
+      action: page_checked
+      summary: >-
+        Its website could not be read from the cloud on 2026-10-23 (the TLS certificate check failed), so it needs a check in a browser.
+      evidence_url: https://easygo.co.uk/
+    - date: 2026-11-20
+      action: page_checked
+      summary: >-
+        In a browser on 2026-11-20, easygo.co.uk and easygo.ie both had TLS certificates that
+        expired on 10 May 2026, with chains and host names in order. On the repository owner's
+        instruction that day they were read past the expired certificate in the ADR 0021 way
+        (only the date check relaxed): easygo.co.uk answers HTTP 301 to https://ezo.co.uk/ and
+        easygo.ie answers HTTP 301 to https://ezo.ie/.
+      evidence_url: https://easygo.co.uk/
+access_requested: null
+access_granted: null
+sources:
+  - url: https://evroam.org.uk/_functions/getRegister
+    note: >-
+      EV Roam ID register, the UK issuer of GB operator IDs (read 2026-10-23), used as a
+      pointer only: "EasyGo Charging Limited", operator ID GB*EGO.
+  - url: https://easygo.co.uk/
+    note: >-
+      EasyGo's former website. It could not be read from the cloud on 2026-10-23 (the TLS
+      certificate check failed). In a browser on 2026-11-20 its certificate had expired on
+      10 May 2026, and read past it on the owner's instruction it answered HTTP 301 to
+      https://ezo.co.uk/.
+findings: []
+notes: >-
+  EasyGo is now EZO, which has its own operator file (ezo.yaml): on 2026-11-20 both of EasyGo's
+  websites redirected to EZO's, and EZO's home page calls itself "The new name for EasyGo"
+  (read 2026-10-22). EasyGo's sites are counted under EZO, so this record is kept only as
+  EZO's former name, with its EV Roam operator ID GB*EGO. Nothing more needs reading past an
+  expired certificate: EZO's own certificate was in date on 2026-11-20.
+enabled: false

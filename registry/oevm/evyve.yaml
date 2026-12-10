@@ -1,0 +1,267 @@
+# yaml-language-server: $schema=schema.json
+id: evyve
+display_name: evyve
+ocpi_country_code: GB
+ocpi_party_id: DRI # Confirmed from the feed's own country_code and party_id on 2026-10-29.
+adapter: eco_movement_pcpr
+base_url: unknown
+endpoints:
+  locations:
+    url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations/
+    status: documented
+    note: >-
+      Confirmed in Eco-Movement's PCPR API reference on 2026-10-07. Written with the trailing
+      slash, as in the user guide's example request and the getting started page's paging
+      link (read 2026-10-26); without it the server answered HTTP 307 on 2026-10-29.
+  tariffs:
+    url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/tariffs/
+    status: documented
+  statuses:
+    url: https://open-chargepoints.com/api/statuses/
+    status: documented
+    note: >-
+      "Returns realtime updates for all EVSES of a CPO" (Eco-Movement's PCPR API reference,
+      read 2026-11-09). Written with the trailing slash: without it the server answered
+      HTTP 307, a redirect to the address with the slash, for three networks' tokens on
+      2026-11-10.
+auth:
+  method: header
+  name: Authorization
+  scheme: Token
+  secret_name: EVYVE_TOKEN
+rate_limit:
+  min_seconds_between_requests: 125
+  limits:
+    - publisher: Eco-Movement
+      requests: 30
+      per_seconds: 3600
+      endpoint: locations
+      quote: The `locations` endpoint has a rate limit of 30 requests per 1 hour.
+      source_url: https://developers.eco-movement.com/v2.2.1/reference/get-all-locations-pcpr-api
+      checked: 2026-10-26
+    - publisher: Eco-Movement
+      requests: 30
+      per_seconds: 3600
+      endpoint: locations
+      scope: single location
+      quote: The `locations/{id}` endpoint has a rate limit of 30 requests per 1 hour.
+      source_url: https://developers.eco-movement.com/v2.2.1/reference/get-specific-location-pcpr-api
+      checked: 2026-10-26
+    - publisher: Eco-Movement
+      requests: 30
+      per_seconds: 3600
+      endpoint: tariffs
+      quote: The `tariffs` endpoint has a rate limit of 30 requests per 1 hour.
+      source_url: https://developers.eco-movement.com/reference/get-tariffs-pcpr-api
+      checked: 2026-10-26
+    - publisher: Eco-Movement
+      requests: 1
+      per_seconds: 30
+      endpoint: statuses
+      quote: The `statuses` endpoint has a rate limit of 1 request per 30 seconds.
+      source_url: https://developers.eco-movement.com/reference/get-statuses-pcpr-api
+      checked: 2026-10-26
+  limits_checked: 2026-10-26
+  notes: >-
+    By the repository owner's decisions of 2026-10-29 the limits are read as applying to
+    each network's own token (limits_per_key) and as an allowance rather than a spacing
+    (limits_as_allowance). With this network's token, no period of an hour and a second
+    holds more than 29 requests to an endpoint limited to 30 an hour, and each request
+    starts at least 2 seconds after the last one finished. At most 5 requests are sent to
+    open-chargepoints.com at the same time, whichever network they are for, started at
+    least 1 second apart. Any retry, wait the server asks for or refusal puts every
+    network back to a gap of 125 seconds (the 120 seconds the strictest limit needs, plus
+    a safety margin) and one request at a time for the rest of the run. By the owner's
+    decision of 2026-11-15 (slow_only_refused_key), an HTTP 429 that names no wait puts
+    only the network that got it back to that gap, and the others keep their allowance.
+    Eco-Movement "strongly recommends limiting simultaneous GET requests to a maximum of
+    5". It recommends retrieving the entire dataset once a day.
+limits_per_key:
+  decided: 2026-10-29
+  basis: >-
+    Eco-Movement publishes a limit of 30 requests an hour for each of the locations and
+    tariffs endpoints and gives each network its own token, but does not say whether the
+    limits count per token or per address. The repository owner decided on 2026-10-29
+    that they are read as applying to each token, so each network keeps its own 125
+    second gap, while requests to open-chargepoints.com are still sent one at a time.
+  evidence_url: https://developers.eco-movement.com/v2.2.1/docs/eco-movement-pcpr-api-user-guide
+limits_as_allowance:
+  decided: 2026-10-29
+  basis: >-
+    Eco-Movement publishes its limits as a number of requests an hour (30 for each of the
+    locations and tariffs endpoints) and does not say they must be spread evenly. The
+    repository owner decided on 2026-10-29 that each network's token may use that
+    allowance close together once a day, as the whole dataset fits within it (the largest
+    network, ubitricity, took 14 requests on 2026-10-29), keeping one request in hand as
+    the margin.
+  at_once: 5
+  at_once_source: >-
+    Eco-Movement's PCPR API user guide "strongly recommends limiting simultaneous GET
+    requests to a maximum of 5". It does not say whether that counts per token or in
+    total; the owner chose 5 in total, which keeps within either reading.
+  evidence_url: https://developers.eco-movement.com/v2.2.1/docs/eco-movement-pcpr-api-user-guide
+  slow_only_refused_key:
+    decided: 2026-11-15
+    basis: >-
+      In the daily run of 2026-11-14 the host answered 4 of 27 tariffs requests with HTTP
+      429 and named no wait, as often while requests went one at a time as while they
+      came close together, with every network's token within its published limits; each
+      request was answered when sent again. The repository owner decided on 2026-11-15
+      that such an answer puts only the token that got it back to its gap of 125
+      seconds, and the other networks keep their allowance. A 429 that names a wait, any
+      other retry and any refusal still put every network back.
+    evidence_url: https://github.com/MCRDavid/OEVM/actions/runs/43555897352
+supports_single_location: unknown
+cors: unknown
+attribution: >-
+  Contains data from evyve published under the Public Charge Point Regulations 2023, used in
+  line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    The open data answer in evyve's FAQs and the Google form it links (read 2026-10-10) name
+    no licence, terms, agreement, key or rate limit. Eco-Movement's email of 2026-10-26 with
+    the token, and its PCPR API user guide and reference (read 2026-10-26), state no licence
+    or terms either. Regulation 10(5) of the Public Charge Point Regulations 2023 requires
+    the data to be available "without any requirement to agree to terms and conditions
+    regarding the use of that data", and the DfT guidance says "Data must be open in line
+    with the Open Government Licence". On 2026-10-10 the repository owner decided, as a
+    standing rule for operators whose data has no terms of its own, that such operators can
+    be switched on without asking again.
+  checked: 2026-10-29
+own_feed_over_copies:
+  decided: 2026-10-29
+  basis: >-
+    Monta's open data feed carries evyve's locations under the party GB EVY, the code EV
+    Roam's ID register gives evyve, while evyve's own data on Eco-Movement's PCPR API
+    uses GB DRI. On 2026-10-29 both had 224 locations with the same 224 names, and none
+    of Monta's copies had a price, while evyve's own were all priced. The repository
+    owner decided that evyve's own feed is shown in their place, and that Monta's GB EVY
+    locations are left off while evyve's own locations, from the latest run or its last
+    good copy, are on the map.
+  evidence_url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations/
+  operators:
+    - monta
+  copies_country_code: GB
+  copies_party_id: EVY
+engagement:
+  status: key_on_request
+  evidence:
+    - date: 2026-10-10
+      url: https://evyve.co.uk/
+      note: >-
+        The "PCPR - Open Data Request" answer in the FAQs on evyve's home page links a Google
+        form and sends questions to Eco-Movement's PCPR support address. The page says the
+        data will be provided "in 48 hours"; the form says an answer will come "within 5
+        working days". Neither the FAQ answer nor the form names a licence, terms, agreement,
+        key or rate limit.
+    - date: 2026-10-26
+      file: evidence/evyve/2026-10-26-token-email.md
+      note: >-
+        Eco-Movement's email with an expiring link to this network's token for its PCPR
+        API, sent as an "Authorization: Token" header to its OCPI 2.2.1 endpoints. The
+        token itself is not kept here.
+  log:
+    - date: 2026-10-10
+      action: page_checked
+      summary: >-
+        The "PCPR - Open Data Request" FAQ on evyve's home page and the Google form it links
+        were read; the form asks for an email address, name, organisation and planned use of
+        the data, and says the request will be shared with Eco-Movement.
+      quote: >-
+        If you are interested in accessing our Open Data please complete the form from the
+        link below:
+      evidence_url: https://evyve.co.uk/
+    - date: 2026-10-17
+      action: page_checked
+      summary: >-
+        The "PCPR - Open Data Request" FAQ on evyve's home page still links the same Google
+        form. evyve's own news post of 19 January 2026 says its network now runs on Monta's
+        charge point management software; no open data link was found on Monta's pages for
+        evyve, so the form remains the route.
+      quote: >-
+        evyve, an electric vehicle charging network owner and operator, has selected EV
+        charging platform Monta to deploy its intelligent end-to-end charging management
+        system across evyve's network of 350 rapid and ultra-rapid charge points across the
+        UK.
+      evidence_url: https://evyve.co.uk/news/evyve-selects-monta-to-power-reliable-growth-across-the-uk-s-ev-charging-network/
+    - date: 2026-10-23
+      action: request_sent
+      channel: web_form
+      summary: >-
+        Requested access to evyve's PCPR data through its Google form, which is shared with Eco-Movement.
+    - date: 2026-10-26
+      action: key_granted
+      channel: email
+      summary: >-
+        Eco-Movement sent a token for this network's PCPR data by email, through an
+        expiring link, to be sent as an "Authorization: Token" header to its OCPI
+        2.2.1 endpoints. The token is kept as a GitHub Actions secret.
+      evidence_file: evidence/evyve/2026-10-26-token-email.md
+    - date: 2026-11-15
+      action: page_checked
+      summary: >-
+        evyve's pricing page was read. It lists lower prices for paying in the evyve app than
+        for contactless, with a lower app rate at weekends and on bank holidays, and calls its
+        prices indicative. evyve's terms, last updated in January 2026, say VAT is included in
+        its charges unless stated otherwise, and still allow use of its website for personal,
+        non-commercial use only.
+      evidence_url: https://evyve.co.uk/pricing/
+access_requested: 2026-10-23
+access_granted: 2026-10-26
+sources:
+  - url: https://evyve.co.uk/
+    note: >-
+      evyve's home page, whose FAQs include "PCPR - Open Data Request" (read 2026-10-10). It
+      says "Our team will review your request and provide the data in a suitable format in
+      48 hours."
+  - url: https://forms.gle/tJCAi6pm4rZt513t8
+    note: >-
+      The "PCPR Data Request - evyve" Google form linked from that FAQ (read 2026-10-10, not
+      submitted). Its disclaimer says the request will be shared with Eco-Movement.
+  - url: https://evyve.co.uk/news/evyve-selects-monta-to-power-reliable-growth-across-the-uk-s-ev-charging-network/
+    note: >-
+      evyve's news post "evyve Selects Monta to Power Reliable Growth Across the UK's EV
+      Charging Network", dated 19 January 2026 (read 2026-10-17). Monta provides its back
+      end operations, payment and roaming. No open data link.
+  - url: https://monta.com/help/monta-hub-reporting-compliance-data-exports-third-party-publishing/export-open-data-charge-points
+    note: >-
+      Monta's help article on exporting open data (read 2026-10-17): a network exports a file
+      for its whole operator from Monta Hub and publishes it itself. It names no file format,
+      address or API.
+findings:
+  - date: 2026-10-29
+    kind: data_quality
+    summary: >-
+      evyve's own feed uses the OCPI party GB DRI, while EV Roam's ID register lists
+      evyve as GB*EVY and Monta's feed carries the same 224 locations under GB EVY,
+      with no prices.
+    handling: >-
+      evyve's own feed is shown, and Monta's GB EVY locations are left off while it is
+      on the map, by the repository owner's decision of 2026-10-29
+      (own_feed_over_copies above). The feed health page lists how many were left off.
+    evidence_url: https://open-chargepoints.com/api/ocpi/cpo/2.2.1/locations/
+  - date: 2026-11-15
+    kind: data_quality
+    summary: >-
+      evyve's pricing page lists lower prices for paying in the evyve app than for
+      contactless, with a lower app rate at weekends and on bank holidays. The feed gives
+      one tariff per connector, with no tariff type and no day or time restrictions. At
+      almost every rapid charger its price, 0.7083 plus the stated 20% VAT (85p), is the
+      page's contactless price, and no tariff in the feed has the app prices.
+    handling: >-
+      The feed's tariffs are shown as published, as "How to pay is not stated". evyve's
+      app prices are not shown, because its website terms do not allow its content to be
+      republished (providers/evyve.yaml); each evyve location's details point to evyve's
+      website and app.
+    evidence_url: https://evyve.co.uk/pricing/
+notes: >-
+  Its regulation 10 data is served by Eco-Movement's PCPR API (eco_movement_pcpr adapter),
+  with a token Eco-Movement sent on 2026-10-26, kept as the GitHub Actions secret
+  EVYVE_TOKEN. Every response on 2026-10-29 linked to a next page past the last record,
+  which the adapter does not follow. Eco-Movement's user guide says it creates the
+  location ids and may change them when it merges locations. On 2026-10-29 the feed
+  reported 224 locations and 16 tariffs. Since January 2026 the network runs on Monta,
+  whose feed also carries its locations (see own_feed_over_copies).
+enabled: true

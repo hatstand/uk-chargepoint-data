@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=schema.json
+id: wattif
+display_name: Wattif
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: requested_no_reply
+  evidence: []
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        On 2026-10-10 www.wattif.co.uk sent visitors on to a page at /lander whose code loads
+        from an address named "parking-lander", and its sitemap listed only that page, so
+        Wattif's current website and open data route were not found; they need checking in a
+        browser.
+      evidence_url: https://www.wattif.co.uk/
+    - date: 2026-11-20
+      action: page_checked
+      summary: >-
+        In a browser on 2026-11-20, wattif.co.uk was still a parked page. Wattif's own site,
+        wattifev.com, links only a UK app and a contact page, and has no open data page.
+      evidence_url: https://wattifev.com/contact/
+    - date: 2026-12-01
+      action: page_checked
+      summary: >-
+        In a browser on 2026-12-01, wattifev.com listed Norway, Germany, Austria and Sweden as its countries and not the United Kingdom; a link to its UK app remained.
+      evidence_url: https://wattifev.com/
+    - date: 2026-12-01
+      action: request_sent
+      channel: web_form
+      summary: >-
+        Asked Wattif where its open charge point data under the Public Charge Point Regulations is published, through the contact form on wattifev.com, which confirmed the form was submitted.
+      evidence_url: https://wattifev.com/contact/
+access_requested: 2026-12-01
+access_granted: null
+sources:
+  - url: https://www.wattif.co.uk/
+    note: >-
+      Read 2026-10-10. The page holds only a script that sends visitors to /lander. A
+      second automated check the same day answered HTTP 503.
+  - url: https://www.wattif.co.uk/lander
+    note: >-
+      Read 2026-10-10. A page with no text of its own whose script and style sheet load from
+      img1.wsimg.com under a path named "parking-lander", which suggests a domain parking
+      page (inferred). Its code was not run, so what it shows in a browser is unknown.
+  - url: https://www.wattif.co.uk/sitemap.xml
+    note: Read 2026-10-10. Lists one page, /lander.
+findings: []
+notes: >-
+  www.wattif.co.uk shows a domain parking page (2026-10-10 and 2026-11-20). Wattif's own site is
+  wattifev.com, which had no open data route on 2026-11-20. The next step is a written request
+  through its contact page.
+enabled: false

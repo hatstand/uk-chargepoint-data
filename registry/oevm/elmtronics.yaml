@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=schema.json
+id: elmtronics
+display_name: Elmtronics
+ocpi_country_code: unknown
+ocpi_party_id: unknown
+adapter: unknown
+base_url: unknown
+endpoints: {}
+auth:
+  method: unknown
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 2
+  limits: []
+  limits_checked: unknown
+  notes: null
+supports_single_location: unknown
+cors: unknown
+attribution: null
+licence: null
+engagement:
+  status: possibly_out_of_scope
+  evidence: []
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Elmtronics' website could not be read by this project's automated checks on
+        2026-10-10 (connection reset, then HTTP 503), so its open data route is not yet known;
+        it needs checking in a browser.
+      evidence_url: https://www.elmtronics.co.uk/
+    - date: 2026-10-23
+      action: page_checked
+      summary: >-
+        In a browser on 2026-10-23, www.elmtronics.co.uk and elmtronics.co.uk timed out. Mer's own news page of 5 January 2022 says Mer Fleet Services Ltd acquired Elmtronics, and Mer UK's feed (one request that day) lists Mer Fleet Services sites at Consett Business Park.
+      evidence_url: https://uk.mer.eco/news/mer-acquires-elmtronics-expandong-its-uk-ev-charging-business/
+access_requested: null
+access_granted: null
+sources:
+  - url: https://www.elmtronics.co.uk/
+    note: >-
+      Elmtronics' home page. On 2026-10-10 the connection was reset on the first automated
+      check and a second answered HTTP 503, so it was not read.
+findings: []
+notes: >-
+  Inferred on 2026-10-23, not confirmed by Elmtronics: its sites appear to be covered by Mer UK's feed, which is switched on. Mer's news page of 5 January 2022 says "The UK EV Charging company Mer Fleet Services Ltd acquires Elmtronics", and Mer UK's feed lists Mer Fleet Services sites at Consett Business Park, Elmtronics' former base.
+enabled: false

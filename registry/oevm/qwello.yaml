@@ -1,0 +1,276 @@
+# yaml-language-server: $schema=schema.json
+id: qwello
+display_name: Qwello
+# The records carry no country code or party id. GB and QWC are read from the EVSE ids
+# (GBQWCE...) on 2026-12-01.
+ocpi_country_code: GB
+ocpi_party_id: QWC
+adapter: custom
+base_url: https://api.qwello.eu/springspinne/v1
+endpoints:
+  locations:
+    url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+    status: documented
+    note: >-
+      Given in the guide attached to Qwello's reply email of 2026-12-01 as the "public
+      dataset": every UK location, EVSE and connector in one request, with live statuses. No
+      key. Read once on 2026-12-01: 106 sites, 343 EVSEs. Qwello's own JSON format, not OCPI.
+  tariffs:
+    url: https://tariff-locations-file-production.s3.eu-central-1.amazonaws.com/tariff-view.json
+    status: needs_testing
+    note: >-
+      The one file of every station's tariff that Qwello's public tariff page,
+      tariff.qwello.eu (named in the guide sent on 2026-12-01), reads; its address is in the
+      page's url.js. The guide does not list it. No key. Read once on 2026-12-01: 6,412
+      stations across Europe, 106 in the UK, naming the same 343 EVSE ids as the full
+      dataset, with prices matching the single EVSE address for the three EVSEs compared.
+auth:
+  method: none
+  name: null
+  secret_name: null
+rate_limit:
+  min_seconds_between_requests: 3
+  limits:
+    - publisher: Qwello (guide attached to its reply email of 2026-12-01)
+      requests: 30
+      per_seconds: 60
+      endpoint: all
+      quote: >-
+        The public endpoints are rate-limited to 30 requests per minute per IP address to
+        ensure service stability.
+      source_url: https://github.com/MCRDavid/OEVM/blob/main/evidence/qwello/2026-12-01-reply-email.md
+      checked: 2026-12-01
+  limits_checked: 2026-12-01
+  notes: >-
+    The guide sent on 2026-12-01 limits the public endpoints to 30 requests a minute for each
+    IP address, so the gap is 3 seconds (60 / 30 plus a 1 second margin). The guide also asks
+    users to request only the data they need, to cache it, and not to read every EVSE one by
+    one. The responses read on 2026-12-01 sent no rate limit headers.
+supports_single_location: unknown
+cors: unknown
+attribution: >-
+  Contains data from Qwello published under the Public Charge Point Regulations 2023, used in
+  line with the Open Government Licence v3.0.
+licence:
+  name: OGL-3.0
+  url: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+  basis: >-
+    The guide attached to Qwello's reply email of 2026-12-01 says "No registration is needed
+    and no terms are placed on use of the data" (evidence/qwello/2026-12-01-reply-email.md).
+    Regulation 10(5) of the Public Charge Point Regulations 2023 requires the data to be
+    available without terms on its use, and DfT's guidance (updated 21 October 2024) says
+    "Data must be open in line with the Open Government Licence".
+  checked: 2026-12-01
+missing_publish_flag:
+  decided: 2026-12-01
+  basis: >-
+    Qwello's guide, sent by email on 2026-12-01 in reply to a request for its open data under
+    regulation 10 of the Public Charge Point Regulations 2023
+    (evidence/qwello/2026-12-01-reply-email.md), calls this address the "public dataset" of
+    "every UK location", says "No registration is needed and no terms are placed on use of
+    the data", and the address needs no key. Its format has no publish flag. On 2026-12-01
+    the repository owner decided that all its sites may be shown.
+  evidence_url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+vat_unstated_in_price:
+  decided: 2026-12-02
+  basis: >-
+    Neither Qwello's feed, its guide nor its tariff page says whether prices include VAT.
+    Qwello's public map, checked on 2026-12-02 for a UK site, showed drivers the same price
+    per kWh and per minute, and the same overnight cap, as the tariff file gives for that
+    site. On 2026-12-02 the repository owner decided that its prices are read as already
+    including VAT and shown as published, so 32.5p per kWh stays 32.5p rather than being
+    rounded to the whole penny.
+  evidence_url: https://qwello.eu/en/map
+assumed_ac_phases:
+  decided: 2026-12-02
+  basis: >-
+    Every Qwello connector gives POWER_TYPE_ENUM_AC with 230 V and 32 A (sockets) or 16 A
+    (tethered cables), and its wiring as WIRING_UNKNOWN, so neither the number of phases nor
+    the power is stated. On 2026-12-01 the repository owner decided to read them as single
+    phase. Qwello's public map, checked on 2026-12-02, lists its Type 2 AC chargers as 22 kW,
+    which is 32 A on three phases, so on 2026-12-02 the owner decided to read them as three
+    phase instead: 22 kW for the sockets and 11 kW for the cables, each marked as worked out
+    by this project.
+  evidence_url: https://qwello.eu/en/map
+  published_power_types:
+    - POWER_TYPE_ENUM_AC
+  power_type: ac_3_phase
+nonstandard_statuses:
+  decided: 2026-12-01
+  basis: >-
+    Qwello's EVSE statuses carry the prefix EVSE_STATUS_ENUM_. Available and charging are
+    read as their OCPI 2.2.1 namesakes. Four others are not OCPI 2.2.1 values. On 2026-12-01
+    the repository owner decided that OUT_OF_SERVICE is shown as reported out of service,
+    and OCCUPIED, a charger in use, as working, free or in use not stated. OFFLINE, and a
+    status whose name says the bay is blocked, stay unknown, since neither says the charger
+    can be used.
+  evidence_url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+  statuses:
+    EVSE_STATUS_ENUM_OUT_OF_SERVICE: out_of_order
+    EVSE_STATUS_ENUM_OCCUPIED: working
+engagement:
+  status: open_anonymous
+  evidence:
+    - date: 2026-12-01
+      file: evidence/qwello/2026-12-01-reply-email.md
+      note: >-
+        Qwello's reply email and the guide it attached, giving two public addresses that need
+        no key, a rate limit, and a statement that no terms are placed on use of the data.
+  log:
+    - date: 2026-10-10
+      action: feed_searched
+      summary: >-
+        Qwello's UK website is built by JavaScript and showed only its title to this
+        project's automated checks on 2026-10-10, and it has no readable sitemap, so its open
+        data route is not yet known; it needs checking in a browser.
+      evidence_url: https://qwello.uk/en
+    - date: 2026-11-20
+      action: page_checked
+      summary: >-
+        In a browser on 2026-11-20, qwello.uk had no open data page; its parent site qwello.eu
+        mentions only AFIR, the EU rules. Requests can go through its UK contact page.
+      evidence_url: https://qwello.uk/en/contact
+    - date: 2026-12-01
+      action: request_sent
+      channel: email
+      summary: >-
+        Asked Qwello where its open charge point data under the Public Charge Point Regulations is published, through an email to the business enquiries address named on its UK contact page.
+      evidence_url: https://qwello.uk/en/contact
+    - date: 2026-12-01
+      action: reply_received
+      channel: email
+      summary: >-
+        Qwello replied with a PDF guide to two public addresses that serve its UK data live
+        with no key: one with every location, EVSE and connector, and one for a single EVSE.
+        The guide gives a limit of 30 requests a minute and says no terms are placed on use
+        of the data.
+      evidence_file: evidence/qwello/2026-12-01-reply-email.md
+    - date: 2026-12-01
+      action: page_checked
+      summary: >-
+        The full dataset address was read once and three single EVSE addresses once each,
+        with no key. Qwello's tariff page, tariff.qwello.eu, and the one prices file it reads
+        were also read once.
+      evidence_url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+    - date: 2026-12-02
+      action: page_checked
+      summary: >-
+        Qwello's public map was checked in a browser for one UK site. It showed the same price
+        per kWh and per minute, and the same overnight cap on the charge per minute, as the
+        tariff file, with no mention of VAT, and gave the site's Type 2 AC chargers as 22 kW.
+      evidence_url: https://qwello.eu/en/map
+access_requested: 2026-12-01
+access_granted: null
+sources:
+  - url: https://qwello.uk/en
+    note: >-
+      Qwello's UK home page (2026-10-10). Built by JavaScript; only its title, "Qwello",
+      was readable.
+  - url: https://qwello.uk/sitemap.xml
+    note: >-
+      Read 2026-10-10. Answered with the site's app page rather than a sitemap, saying
+      "We're sorry but qwello doesn't work properly without JavaScript enabled."
+  - url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+    note: >-
+      Full dataset address from the guide sent on 2026-12-01. Read once on 2026-12-01: 106
+      sites holding 223 charge posts, 343 EVSEs and 397 connectors, all AC Type 2. Every site
+      gives tariffId 0 and no prices.
+  - url: https://api.qwello.eu/springspinne/v1/pub/evses/GBQWCE7F4P411
+    note: >-
+      Single EVSE address from the guide sent on 2026-12-01, read for three EVSEs on
+      2026-12-01. Each answer has a tariff in GBP: a price per kWh, 2p a minute from 07:00 to
+      21:00, 2p a minute from 21:00 to 07:00 capped at 3.60, and a 1.00 reservation fee.
+  - url: https://tariff.qwello.eu/
+    note: >-
+      Qwello's public tariff page, named in the guide sent on 2026-12-01 (read 2026-12-01).
+      Its scripts (url.js and api.js) read one file of every station's tariff,
+      https://tariff-locations-file-production.s3.eu-central-1.amazonaws.com/tariff-view.json,
+      which held 6,412 stations across Europe on 2026-12-01, 106 of them in the UK in GBP
+      covering the same 343 EVSE ids as the full dataset. Its prices matched the single EVSE
+      answers for all three EVSEs compared. The page leaves out a time cap of 0, and calls
+      the charge per minute an infrastructure fee.
+  - url: https://qwello.eu/en/map
+    note: >-
+      Qwello's public map, checked in a browser on 2026-12-02 for one UK site. It showed the
+      prices the tariff file gives for that site, and its Type 2 AC chargers as 22 kW.
+findings:
+  - date: 2026-12-01
+    kind: documentation
+    summary: >-
+      The data addresses are given in a PDF guide sent by email on request; no page on
+      qwello.uk or qwello.eu linked them when checked on 2026-11-20.
+    handling: >-
+      The addresses are recorded from the guide, which is described and quoted in
+      evidence/qwello/2026-12-01-reply-email.md.
+    evidence_url: https://qwello.uk/en/contact
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      The public data is in Qwello's own JSON format rather than OCPI 2.2.1. Sites hold
+      charge posts that hold EVSEs; values carry prefixes such as EVSE_STATUS_ENUM_ and
+      CONNECTOR_TYPE_ENUM_; prices are a significand and a power of ten; there is no publish
+      flag, country code or party id. The guide says Qwello holds the data in OCPI 2.2.1 and
+      shares it over OCPI with roaming partners.
+    handling: >-
+      A custom adapter, adapters/qwello.py, reshapes each site into an OCPI 2.2.1 location
+      holding its posts' EVSEs, takes a prefix off only where the rest has one clear OCPI
+      2.2.1 meaning, and passes every other value on as sent. GB and QWC come from the EVSE
+      ids. Most sites have no name, so a site takes the name Qwello's tariff file gives its
+      EVSEs (for example "Redfern Close 37"), as published.
+    evidence_url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      Besides available (253 of 343 EVSEs on 2026-12-01) and charging (34), EVSEs give four
+      statuses that are not OCPI 2.2.1 values: one whose name says the bay is blocked (36),
+      OCCUPIED (13), OFFLINE (4) and OUT_OF_SERVICE (3).
+    handling: >-
+      By the repository owner's decision of 2026-12-01 (nonstandard_statuses),
+      OUT_OF_SERVICE is shown as out of order and OCCUPIED as working; OFFLINE and the
+      blocked status are shown as unknown.
+    evidence_url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+  - date: 2026-12-01
+    kind: documentation
+    summary: >-
+      The guide says both addresses return tariff data, but every site in the full dataset
+      gives tariffId 0 and no prices on 2026-12-01. Prices are in each single EVSE answer and
+      in the one file Qwello's tariff page reads. The guide and the tariff page do not say
+      whether prices include VAT.
+    handling: >-
+      Each EVSE takes the tariff of the one entry in the tariff file that names its EVSE id.
+      A charge per minute is read as a time price per hour. A cap on it over a daily window
+      cannot be given in OCPI 2.2.1 tariff elements, so the tariff's text says the charge is
+      capped and when, without the figure; the page's script shows no cap for 0. No VAT is
+      added. Since the owner's decision of 2026-12-02 (vat_unstated_in_price), prices are
+      read as already including VAT and shown as published.
+    evidence_url: https://tariff.qwello.eu/
+  - date: 2026-12-01
+    kind: spec_conformance
+    summary: >-
+      Every connector gives POWER_TYPE_ENUM_AC with 230 V and 32 A (sockets) or 16 A
+      (tethered cables), and its wiring as WIRING_UNKNOWN, so the number of phases, and so
+      the power, is not stated.
+    handling: >-
+      By the repository owner's decision (assumed_ac_phases), the connectors are read as
+      three phase AC since 2026-12-02 (single phase from 2026-12-01), so their power is worked
+      out from the published voltage and current: 22 kW for the sockets and 11 kW for the
+      cables, each saying so.
+    evidence_url: https://api.qwello.eu/springspinne/v1/locations_groups?format=PUBLIC_DATA_FORMAT_FULL&country=gbr
+  - date: 2026-12-02
+    kind: documentation
+    summary: >-
+      Qwello's public map, checked for one UK site, shows drivers the same prices as the
+      tariff file, with no mention of VAT, and gives its Type 2 AC chargers as 22 kW.
+    handling: >-
+      By the repository owner's decisions of 2026-12-02, Qwello's prices are read as already
+      including VAT and shown as published (vat_unstated_in_price), and its AC connectors as
+      three phase (assumed_ac_phases).
+    evidence_url: https://qwello.eu/en/map
+notes: >-
+  Qwello replied on 2026-12-01 with a guide to two public addresses that serve its UK data
+  live with no key. Its own JSON is read by adapters/qwello.py: the full dataset for sites
+  and statuses and the tariff file behind its tariff page for prices, one request each a
+  day, and the full dataset alone for each hourly status refresh. Switched on by the
+  repository owner on 2026-12-01. On 2026-12-02 the owner decided, from Qwello's public map,
+  to read its prices as including VAT and its AC chargers as three phase.
+enabled: true
