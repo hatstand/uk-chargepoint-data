@@ -21,6 +21,7 @@ REGISTRY_DIRS = (ROOT / "registry" / "oevm", ROOT / "registry" / "local")
 # Adapters this collector can fetch. Others are listed in the inventory but skipped.
 SUPPORTED_ADAPTERS = {"ocpi_221", "eco_movement_pcpr"}
 SUPPORTED_AUTH = {"none", "header", "query_param", "basic"}
+SUPPORTED_ENVELOPES = {"ocpi", "data_list"}
 
 
 class Access(StrEnum):
@@ -66,6 +67,17 @@ class Auth:
 
 
 @dataclass(frozen=True)
+class Limit:
+    requests: int
+    per_seconds: float
+    endpoint: str | None = None
+
+    @property
+    def gap(self) -> float:
+        return self.per_seconds / max(self.requests, 1)
+
+
+@dataclass(frozen=True)
 class Operator:
     id: str
     display_name: str
@@ -75,12 +87,22 @@ class Operator:
     endpoints: dict[str, Endpoint]
     auth: Auth
     min_seconds_between_requests: float
+    limits: tuple[Limit, ...]
+    response_envelope: str
     engagement: str
     attribution: str | None
     licence: str | None
     oevm_enabled: bool
     sources: tuple[str, ...] = field(default=())
     raw: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
+
+    def gap_for(self, endpoint: str) -> float:
+        """Seconds to wait between two requests to one endpoint of this operator."""
+        specific = [lim.gap for lim in self.limits if lim.endpoint == endpoint]
+        if specific:
+            return max(specific)
+        general = [lim.gap for lim in self.limits if lim.endpoint is None]
+        return max([self.min_seconds_between_requests, *general])
 
     @property
     def access(self) -> Access:
@@ -93,6 +115,7 @@ class Operator:
             self.adapter in SUPPORTED_ADAPTERS
             and self.auth.method in SUPPORTED_AUTH
             and "locations" in self.endpoints
+            and self.response_envelope in SUPPORTED_ENVELOPES
         )
 
     @property
@@ -103,6 +126,8 @@ class Operator:
             return f"adapter {self.adapter} not supported yet"
         if self.auth.method not in SUPPORTED_AUTH:
             return f"auth {self.auth.method} not supported yet"
+        if self.response_envelope not in SUPPORTED_ENVELOPES:
+            return f"response envelope {self.response_envelope} not supported yet"
         return None
 
 
@@ -143,6 +168,12 @@ def parse_operator(data: dict[str, Any]) -> Operator:
             secret_name=auth.get("secret_name"),
         ),
         min_seconds_between_requests=float(rate.get("min_seconds_between_requests") or 2),
+        limits=tuple(
+            Limit(int(lim["requests"]), float(lim["per_seconds"]), lim.get("endpoint"))
+            for lim in rate.get("limits") or []
+            if isinstance(lim, dict) and lim.get("requests") and lim.get("per_seconds")
+        ),
+        response_envelope=data.get("response_envelope") or "ocpi",
         engagement=engagement.get("status") or "unknown",
         attribution=data.get("attribution"),
         licence=licence.get("name") if isinstance(licence, dict) else None,

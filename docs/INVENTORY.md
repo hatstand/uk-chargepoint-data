@@ -10,7 +10,7 @@ Registry closed in November 2024, so this inventory is built from
 
 ## Summary
 
-- 112 operators recorded, 44 readable by this collector today.
+- 112 operators recorded, 43 readable by this collector today.
 - Open, no key: 20
 - Free key on request: 41
 - Signed agreement: 1
@@ -35,7 +35,7 @@ Registry closed in November 2024, so this inventory is built from
 | Globe EV | Open, no key | ocpi_221 | none | <https://api.evdot.clenergy.online/development/pcpr/locations> | in locations | yes |
 | Go Zero | Open, no key | ocpi_221 | none | <https://ocpi.gozerocharge.com/api/v1/ocpi/2.2.1/locations> | in locations | yes |
 | Jolt | Open, no key | custom | query_param `apiKey` env `JOLT_API_KEY` | <https://api.joltcharge.com/v1/uk/public/locations> | in locations | adapter custom not supported yet |
-| Mer UK | Open, no key | ocpi_221 | none | <https://uk.mer.eco/wp-json/ozev/v1/data> | in locations | yes |
+| Mer UK | Open, no key | ocpi_221 | none | <https://uk.mer.eco/wp-json/ozev/v1/data> | in locations | response envelope by_module not supported yet |
 | MFG EV Power | Open, no key | ocpi_221 | none | <https://opendata.motorfuelgroup.net/locations> | in locations | yes |
 | ParkRecharge | Open, no key | ocpi_221 | none | <https://ocpi.hubeleon.net/ocpi/public/2.2.1/locations> | in locations | yes |
 | PoGo Charge | Open, no key | ocpi_221 | none | <https://info.smartcharging.uk/public_feed/locations/4009> | in locations | yes |
